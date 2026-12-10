@@ -1,0 +1,87 @@
+# avarma-display (Lumen) · 03_sensoren.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+text_sensor:
+  - {platform: wifi_info, ip_address: {id: d_ip, internal: true, on_value: [{lvgl.label.update: {id: sy_ip, text: !lambda 'return x;'}}]}}
+  - {platform: version, id: d_ver, hide_timestamp: true, internal: true, on_value: [{lvgl.label.update: {id: sy_ver, text: !lambda 'return x;'}}]}
+  - {platform: homeassistant, id: t_st_uberhitzung, entity_id: sensor.avarma_status_uberhitzung, internal: true, on_value: [{script.execute: ampel_update}, {lambda: 'lv_obj_set_style_bg_color(id(d1_uberhitzung), id(ampel_col)(x), 0);'}]}
+  - {platform: homeassistant, id: t_st_unterkuhlung, entity_id: sensor.avarma_status_unterkuhlung, internal: true, on_value: [{script.execute: ampel_update}, {lambda: 'lv_obj_set_style_bg_color(id(d1_unterkuhlung), id(ampel_col)(x), 0);'}]}
+  - {platform: homeassistant, id: t_st_temperaturhub, entity_id: sensor.avarma_status_temperaturhub, internal: true, on_value: [{script.execute: ampel_update}, {lambda: 'lv_obj_set_style_bg_color(id(d1_temperaturhub), id(ampel_col)(x), 0);'}]}
+  - {platform: homeassistant, id: t_st_luft_verdampfung, entity_id: sensor.avarma_status_luft_verdampfung, internal: true, on_value: [{script.execute: ampel_update}, {lambda: 'lv_obj_set_style_bg_color(id(d1_luft_verdampfung), id(ampel_col)(x), 0);'}]}
+  - {platform: homeassistant, id: t_st_kondensation_vorlauf, entity_id: sensor.avarma_status_kondensation_vorlauf, internal: true, on_value: [{script.execute: ampel_update}, {lambda: 'lv_obj_set_style_bg_color(id(d1_kondensation_vorlauf), id(ampel_col)(x), 0);'}]}
+  - {platform: homeassistant, id: t_fc1, entity_id: input_text.display_wetter_tag_1, internal: true, on_value: [{lambda: 'id(fc_set)(x, id(fc1_d), id(fc1_i), id(fc1_mx), id(fc1_mn), id(fc1_r));'}]}
+  - {platform: homeassistant, id: t_fc2, entity_id: input_text.display_wetter_tag_2, internal: true, on_value: [{lambda: 'id(fc_set)(x, id(fc2_d), id(fc2_i), id(fc2_mx), id(fc2_mn), id(fc2_r));'}]}
+  - {platform: homeassistant, id: t_fc3, entity_id: input_text.display_wetter_tag_3, internal: true, on_value: [{lambda: 'id(fc_set)(x, id(fc3_d), id(fc3_i), id(fc3_mx), id(fc3_mn), id(fc3_r));'}]}
+  - {platform: homeassistant, id: t_fc4, entity_id: input_text.display_wetter_tag_4, internal: true, on_value: [{lambda: 'id(fc_set)(x, id(fc4_d), id(fc4_i), id(fc4_mx), id(fc4_mn), id(fc4_r));'}]}
+  - {platform: homeassistant, id: t_fc5, entity_id: input_text.display_wetter_tag_5, internal: true, on_value: [{lambda: 'id(fc_set)(x, id(fc5_d), id(fc5_i), id(fc5_mx), id(fc5_mn), id(fc5_r));'}]}
+  - {platform: homeassistant, id: t_wetter, entity_id: weather.forecast_home, internal: true, on_value: [{script.execute: wetter_update}]}
+  - {platform: homeassistant, id: t_prog, entity_id: input_text.display_stromprognose, internal: true, on_value: [{script.execute: prog_update}]}
+  - {platform: homeassistant, id: t_stat, entity_id: input_text.display_statistik_monate, internal: true, on_value: [{script.execute: stats_update}]}
+  - {platform: homeassistant, id: t_saison, entity_id: input_text.display_heizsaison, internal: true, on_value: [{script.execute: saison_update}]}
+  - {platform: homeassistant, id: t_trend, entity_id: input_text.display_kaltekreis_trend, internal: true, on_value: [{script.execute: trend_update}]}
+  - {platform: homeassistant, id: t_modus, entity_id: sensor.avarma_modus, internal: true, on_value: [{script.execute: pill_update}, {script.execute: status_update}]}
+  - {platform: homeassistant, id: t_betrieb, entity_id: select.hausinstallation_avarma_betrieb, internal: true, on_value: [{script.execute: op_show}, {script.execute: status_update}]}
+  - {platform: homeassistant, id: t_nacht, entity_id: select.hausinstallation_avarma_nachtmodus, internal: true, on_value: [{script.execute: n_sync}]}
+  - {platform: homeassistant, id: t_fehler, entity_id: sensor.avarma_aktive_fehler, internal: true, on_value: [{script.execute: status_update}]}
+  - {platform: homeassistant, id: t_st_spreizung, entity_id: sensor.avarma_status_spreizung, internal: true, on_value: [{script.execute: ampel_update}]}
+
+binary_sensor:
+  - {platform: homeassistant, id: b_verdichter, entity_id: binary_sensor.avarma_verdichter_lauft, internal: true, on_state: [{script.execute: status_update}]}
+  - {platform: homeassistant, id: b_abtau, entity_id: binary_sensor.avarma_abtauung, internal: true, on_state: [{script.execute: status_update}]}
+  - {platform: homeassistant, id: b_fehler, entity_id: binary_sensor.avarma_fehler_aktiv, internal: true, on_state: [{script.execute: status_update}]}
+  - {platform: homeassistant, id: b_alarm, entity_id: binary_sensor.avarma_alarm, internal: true, on_state: [{script.execute: status_update}]}
+  - {platform: homeassistant, id: b_gw, entity_id: binary_sensor.hausinstallation_avarma_status, internal: true, on_state: [{script.execute: hdr_update}]}
+
+sensor:
+  - {platform: wifi_signal, id: d_rssi, update_interval: 30s, internal: true}
+  - {platform: uptime, id: d_up, update_interval: 60s, internal: true}
+  - {platform: homeassistant, id: x_ha_vorlauftemperatur, entity_id: sensor.hausinstallation_avarma_vorlauftemperatur, internal: true, on_value: [{lvgl.label.update: {id: o_vl, text: !lambda 'return id(fmt)(x, 1, "", "");'}}, {lvgl.label.update: {id: h_vl, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {lvgl.label.update: {id: k_vl, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {script.execute: spr_update}]}
+  - {platform: homeassistant, id: x_ha_rucklauftemperatur, entity_id: sensor.hausinstallation_avarma_rucklauftemperatur, internal: true, on_value: [{lvgl.label.update: {id: o_rl, text: !lambda 'return id(fmt)(x, 1, "", "");'}}, {lvgl.label.update: {id: h_rl, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {lvgl.label.update: {id: k_rl, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {script.execute: spr_update}]}
+  - {platform: homeassistant, id: x_avarma_strom_leistung, entity_id: sensor.avarma_strom_leistung, internal: true, on_value: [{lvgl.label.update: {id: lp_p, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: en_p, text: !lambda 'return id(fmt)(x * 0.001f, 2, "", " kW");'}}]}
+  - {platform: homeassistant, id: x_ha_verdichterfrequenz_ist, entity_id: sensor.hausinstallation_avarma_verdichterfrequenz_ist, internal: true, on_value: [{lvgl.label.update: {id: o_hz, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: an_hz, text: !lambda 'return id(fmt)(x, 0, "", " Hz");'}}, {lvgl.arc.update: {id: k_arc, value: !lambda 'return std::isnan(x) ? 0 : (int) x;'}}, {script.execute: sch_update}]}
+  - {platform: homeassistant, id: x_avarma_verdichterstarts_heute, entity_id: sensor.avarma_verdichterstarts_heute, internal: true, on_value: [{lvgl.label.update: {id: ov_st, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: an_st, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: en_b1, text: !lambda 'return id(fmt)(x, 0, "", "");'}}]}
+  - {platform: homeassistant, id: x_avarma_abtauungen_heute, entity_id: sensor.avarma_abtauungen_heute, internal: true, on_value: [{lvgl.label.update: {id: ov_ab, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: an_ab, text: !lambda 'return id(fmt)(x, 0, "", "");'}}, {lvgl.label.update: {id: en_b3, text: !lambda 'return id(fmt)(x, 0, "", "");'}}]}
+  - {platform: homeassistant, id: x_avarma_laufzeit_heute, entity_id: sensor.avarma_laufzeit_heute, internal: true, on_value: [{lvgl.label.update: {id: ov_lz, text: !lambda 'return id(fmt)(x, 1, "", " h");'}}, {lvgl.label.update: {id: an_lz, text: !lambda 'return id(fmt)(x, 1, "", " h");'}}, {lvgl.label.update: {id: en_b2, text: !lambda 'return id(fmt)(x, 1, "", " h");'}}]}
+  - {platform: homeassistant, id: x_ha_wasserdurchfluss, entity_id: sensor.hausinstallation_avarma_wasserdurchfluss, internal: true, on_value: [{lvgl.label.update: {id: h_df, text: !lambda 'return id(fmt)(x, 1, "", "");'}}, {lvgl.label.update: {id: k_df, text: !lambda 'return id(fmt)(x, 1, "", " l/min");'}}]}
+  - {platform: homeassistant, id: x_avarma_letzte_aufheizzeit, entity_id: input_number.avarma_letzte_aufheizzeit, internal: true, on_value: [{lvgl.label.update: {id: az_last, text: !lambda 'return id(fmt)(x, 0, "", " min");'}}]}
+  - {platform: homeassistant, id: x_avarma_o_laufzeit_pro_start, entity_id: sensor.avarma_o_laufzeit_pro_start, internal: true, on_value: [{script.execute: heat_update}]}
+  - {platform: homeassistant, id: x_avarma_aufheizzyklus_start_timestamp, entity_id: input_datetime.avarma_aufheizzyklus_start, attribute: timestamp, internal: true, on_value: [{script.execute: heat_update}]}
+  - {platform: homeassistant, id: x_raum1, entity_id: "${raum1_sensor}", internal: true, on_value: [{lvgl.label.update: {id: rt_0, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {script.execute: rooms_update}]}
+  - {platform: homeassistant, id: x_raum2, entity_id: "${raum2_sensor}", internal: true, on_value: [{lvgl.label.update: {id: rt_1, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {script.execute: rooms_update}]}
+  - {platform: homeassistant, id: x_raum3, entity_id: "${raum3_sensor}", internal: true, on_value: [{lvgl.label.update: {id: rt_2, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}, {script.execute: rooms_update}]}
+  - {platform: homeassistant, id: x_ha_heissgastemperatur, entity_id: sensor.hausinstallation_avarma_heissgastemperatur, internal: true, on_value: [{lvgl.label.update: {id: k_td, text: !lambda 'return id(fmt)(x, 1, "Heißgas Td ", " °C");'}}]}
+  - {platform: homeassistant, id: x_ha_verdichterstrom, entity_id: sensor.hausinstallation_avarma_verdichterstrom, internal: true, on_value: [{script.execute: sch_update}]}
+  - {platform: homeassistant, id: x_ha_kondensationstemperatur, entity_id: sensor.hausinstallation_avarma_kondensationstemperatur, internal: true, on_value: [{lvgl.label.update: {id: k_tk, text: !lambda 'return id(fmt)(x, 1, "Tk ", " °C");'}}]}
+  - {platform: homeassistant, id: x_ha_hochdruck, entity_id: sensor.hausinstallation_avarma_hochdruck, internal: true, on_value: [{lvgl.label.update: {id: k_pd, text: !lambda 'return id(fmt)(x, 2, "Pd ", " bar");'}}]}
+  - {platform: homeassistant, id: x_ha_flussigtemperatur_kaltemittel, entity_id: sensor.hausinstallation_avarma_flussigtemperatur_kaltemittel, internal: true, on_value: [{lvgl.label.update: {id: k_ty, text: !lambda 'return id(fmt)(x, 1, "Ty ", " °C");'}}]}
+  - {platform: homeassistant, id: x_ha_expansionsventil_schritte, entity_id: sensor.hausinstallation_avarma_expansionsventil_schritte, internal: true, on_value: [{lvgl.label.update: {id: k_eev, text: !lambda 'return id(fmt)(x, 0, "", " Schritte");'}}]}
+  - {platform: homeassistant, id: x_ha_verdampfungstemperatur, entity_id: sensor.hausinstallation_avarma_verdampfungstemperatur, internal: true, on_value: [{lvgl.label.update: {id: k_te, text: !lambda 'return id(fmt)(x, 1, "Te ", " °C");'}}]}
+  - {platform: homeassistant, id: x_ha_niederdruck, entity_id: sensor.hausinstallation_avarma_niederdruck, internal: true, on_value: [{lvgl.label.update: {id: k_ps, text: !lambda 'return id(fmt)(x, 2, "Ps ", " bar");'}}]}
+  - {platform: homeassistant, id: x_ha_sauggastemperatur, entity_id: sensor.hausinstallation_avarma_sauggastemperatur, internal: true, on_value: [{lvgl.label.update: {id: k_ts, text: !lambda 'return id(fmt)(x, 1, "Sauggas Ts ", " °C");'}}]}
+  - {platform: homeassistant, id: x_ha_aussentemperatur, entity_id: sensor.hausinstallation_avarma_aussentemperatur, internal: true, on_value: [{script.execute: sch_update}]}
+  - {platform: homeassistant, id: x_ha_lamellentemperatur, entity_id: sensor.hausinstallation_avarma_lamellentemperatur, internal: true, on_value: [{script.execute: sch_update}]}
+  - {platform: homeassistant, id: x_ha_lufter_1_drehzahl, entity_id: sensor.hausinstallation_avarma_lufter_1_drehzahl, internal: true, on_value: [{lvgl.label.update: {id: an_v3, text: !lambda 'return id(fmt)(x, 0, "", " U/min");'}}, {script.execute: sch_update}]}
+  - {platform: homeassistant, id: x_avarma_uberhitzung, entity_id: sensor.avarma_uberhitzung, internal: true, on_value: [{lvgl.label.update: {id: a_uberhitzung, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}, {lvgl.label.update: {id: an_sh, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_avarma_unterkuhlung, entity_id: sensor.avarma_unterkuhlung, internal: true, on_value: [{lvgl.label.update: {id: a_unterkuhlung, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}, {lvgl.label.update: {id: an_sc, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_avarma_temperaturhub, entity_id: sensor.avarma_temperaturhub, internal: true, on_value: [{lvgl.label.update: {id: a_temperaturhub, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}, {lvgl.label.update: {id: an_hub, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_avarma_luft_verdampfung, entity_id: sensor.avarma_luft_verdampfung, internal: true, on_value: [{lvgl.label.update: {id: a_luft_verdampfung, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_avarma_kondensation_vorlauf, entity_id: sensor.avarma_kondensation_vorlauf, internal: true, on_value: [{lvgl.label.update: {id: a_kondensation_vorlauf, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_ha_spreizung_anlage, entity_id: sensor.hausinstallation_avarma_spreizung_anlage, internal: true, on_value: [{lvgl.label.update: {id: an_v1, text: !lambda 'return id(fmt)(x, 1, "", " K");'}}]}
+  - {platform: homeassistant, id: x_avarma_strom_tag, entity_id: sensor.avarma_strom_tag, internal: true, on_value: [{lvgl.label.update: {id: en_t, text: !lambda 'return id(fmt)(x, 1, "", " kWh");'}}]}
+  - {platform: homeassistant, id: x_avarma_strom_monat, entity_id: sensor.avarma_strom_monat, internal: true, on_value: [{lvgl.label.update: {id: en_m, text: !lambda 'return id(fmt)(x, 0, "", " kWh");'}}]}
+  - {platform: homeassistant, id: x_avarma_arbeitszahl_tag, entity_id: sensor.avarma_arbeitszahl_tag, internal: true, on_value: [{lvgl.label.update: {id: en_az, text: !lambda 'return id(fmt)(x, 2, "", "");'}}]}
+  - {platform: homeassistant, id: x_avarma_warmemenge_tag, entity_id: sensor.avarma_warmemenge_tag, internal: true, on_value: [{lvgl.label.update: {id: en_q, text: !lambda 'return id(fmt)(x, 1, "", " kWh");'}}]}
+  - {platform: homeassistant, id: x_avarma_arbeitszahl_monat_schatzung, entity_id: sensor.avarma_arbeitszahl_monat_schatzung, internal: true, on_value: [{lvgl.label.update: {id: en_azm, text: !lambda 'return id(fmt)(x, 2, "", "");'}}]}
+  - {platform: homeassistant, id: x_avarma_warmemenge_monat, entity_id: sensor.avarma_warmemenge_monat, internal: true, on_value: [{lvgl.label.update: {id: en_b5, text: !lambda 'return id(fmt)(x, 0, "", " kWh");'}}]}
+  - {platform: homeassistant, id: x_raum4, entity_id: "${raum4_sensor}", internal: true, on_value: [{lvgl.label.update: {id: rt_3, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}]}
+  - {platform: homeassistant, id: x_raum5, entity_id: "${raum5_sensor}", internal: true, on_value: [{lvgl.label.update: {id: rt_4, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}]}
+  - {platform: homeassistant, id: x_forecast_home_temperature, entity_id: weather.forecast_home, attribute: temperature, internal: true, on_value: [{lvgl.label.update: {id: w_temp, text: !lambda 'return id(fmt)(x, 1, "", " °C");'}}]}
+  - {platform: homeassistant, id: x_forecast_home_humidity, entity_id: weather.forecast_home, attribute: humidity, internal: true, on_value: [{lvgl.label.update: {id: w_hum, text: !lambda 'return id(fmt)(x, 0, "Feuchte ", " %");'}}]}
+  - {platform: homeassistant, id: x_forecast_home_wind_speed, entity_id: weather.forecast_home, attribute: wind_speed, internal: true, on_value: [{lvgl.label.update: {id: w_wind, text: !lambda 'return id(fmt)(x, 0, "Wind ", " km/h");'}}]}
+  - {platform: homeassistant, id: x_soll, entity_id: number.hausinstallation_avarma_vorlauf_sollwert_heizen, internal: true, on_value: [{script.execute: vl_sync}, {script.execute: noop_soll}]}
+  - {platform: homeassistant, id: x_ha_nachtmodus_start, entity_id: number.hausinstallation_avarma_nachtmodus_start, internal: true, on_value: [{script.execute: n_sync}]}
+  - {platform: homeassistant, id: x_ha_nachtmodus_ende, entity_id: number.hausinstallation_avarma_nachtmodus_ende, internal: true, on_value: [{script.execute: n_sync}]}
+  - {platform: homeassistant, id: x_avarma_warmemenge_jahr, entity_id: sensor.avarma_warmemenge_jahr, internal: true, on_value: [{lvgl.label.update: {id: sj_q, text: !lambda 'return id(fmt)(x, 0, "", " kWh");'}}]}
+  - {platform: homeassistant, id: x_avarma_arbeitszahl_jahr_schatzung, entity_id: sensor.avarma_arbeitszahl_jahr_schatzung, internal: true, on_value: [{lvgl.label.update: {id: sj_az, text: !lambda 'return id(fmt)(x, 2, "AZ ", "");'}}]}
+  - {platform: homeassistant, id: x_avarma_gateway_datenalter, entity_id: sensor.avarma_gateway_datenalter, internal: true, on_value: [{script.execute: hdr_update}]}

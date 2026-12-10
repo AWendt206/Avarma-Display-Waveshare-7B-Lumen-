@@ -1,0 +1,248 @@
+# avarma-display (Lumen) · 05_seiten.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+lvgl:
+  pages:
+    - id: page_3
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 187, height: 86, styles: s_card}
+        - label: {x: 133, y: 128, text: "Verdichterstarts heute", styles: t_l}
+        - label: {x: 133, y: 154, text: "\U000F01FA", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_st, x: 171, y: 150, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 318, y: 116, width: 187, height: 86, styles: s_card}
+        - label: {x: 332, y: 128, text: "Frequenz", styles: t_l}
+        - label: {x: 332, y: 154, text: "\U000F095B", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_hz, x: 370, y: 150, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 517, y: 116, width: 187, height: 86, styles: s_card}
+        - label: {x: 531, y: 128, text: "Abtauungen heute", styles: t_l}
+        - label: {x: 531, y: 154, text: "\U000F0717", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_ab, x: 569, y: 150, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 716, y: 116, width: 187, height: 86, styles: s_card}
+        - label: {x: 730, y: 128, text: "Laufzeit heute", styles: t_l}
+        - label: {x: 730, y: 154, text: "\U000F0150", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_lz, x: 768, y: 150, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 119, y: 212, width: 187, height: 86, styles: s_card}
+        - label: {x: 133, y: 224, text: "Temperaturhub", styles: t_l}
+        - label: {x: 133, y: 250, text: "\U000F050F", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_hub, x: 171, y: 246, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 318, y: 212, width: 187, height: 86, styles: s_cardhl}
+        - label: {x: 332, y: 224, text: "Spreizung VL − RL", styles: t_l}
+        - label: {x: 332, y: 250, text: "\U000F04E1", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_spr, x: 370, y: 246, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 517, y: 212, width: 187, height: 86, styles: s_card}
+        - label: {x: 531, y: 224, text: "Unterkühlung", styles: t_l}
+        - label: {x: 531, y: 250, text: "\U000F050F", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_sc, x: 569, y: 246, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 716, y: 212, width: 187, height: 86, styles: s_card}
+        - label: {x: 730, y: 224, text: "Überhitzung", styles: t_l}
+        - label: {x: 730, y: 250, text: "\U000F050F", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: an_sh, x: 768, y: 246, text: "--", styles: t_b, width: 127, long_mode: CLIP}
+        - obj: {x: 119, y: 308, width: 482, height: 184, styles: s_card}
+        - label: {x: 133, y: 316, text: "Verdichterfrequenz", styles: t_l}
+        - label: {x: 369, y: 319, text: "10-min-Werte seit Neustart", styles: t_c, width: 218, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 350, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 133, y: 341, text: "90", styles: t_c, width: 30, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 404, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 133, y: 395, text: "45", styles: t_c, width: 30, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 458, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 133, y: 449, text: "0", styles: t_c, width: 30, long_mode: CLIP, text_align: RIGHT}
+        - label: {x: 169, y: 464, text: "−24 h", styles: t_c}
+        - label: {x: 547, y: 464, text: "jetzt", styles: t_c, width: 40, long_mode: CLIP, text_align: RIGHT}
+        - line: {id: ch_hz_g, points: ["169,458", "170,458"], line_width: 10, line_color: 0xB48BE5, line_opa: 18%, line_rounded: true}
+        - line: {id: ch_hz, points: ["169,458", "170,458"], line_width: 3, line_color: 0xB48BE5, line_rounded: true}
+        - label: {id: ch_hz_info, x: 229, y: 384, text: "Verlauf baut sich auf", styles: t_c}
+        - obj: {x: 613, y: 308, width: 292, height: 184, styles: s_card}
+        - label: {x: 627, y: 316, text: "Vergleich & Status", styles: t_v, text_color: 0xB48BE5}
+        - obj: {x: 627, y: 344, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 352, text: "Spreizung Anlage", styles: t_l}
+        - label: {id: an_v1, x: 719, y: 351, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 378, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 386, text: "VL − RL berechnet", styles: t_l}
+        - label: {id: an_v2, x: 719, y: 385, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 412, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 420, text: "Lüfter", styles: t_l}
+        - label: {id: an_v3, x: 719, y: 419, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 446, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 454, text: "Ampel", styles: t_l}
+        - label: {id: an_v4, x: 719, y: 453, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+    - id: page_4
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 254, height: 90, styles: s_card}
+        - label: {x: 133, y: 128, text: "Leistungsaufnahme", styles: t_l}
+        - label: {x: 133, y: 158, text: "\U000F0241", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_p, x: 171, y: 154, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 385, y: 116, width: 254, height: 90, styles: s_card}
+        - label: {x: 399, y: 128, text: "Tagesverbrauch", styles: t_l}
+        - label: {x: 399, y: 158, text: "\U000F0150", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_t, x: 437, y: 154, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 651, y: 116, width: 254, height: 90, styles: s_card}
+        - label: {x: 665, y: 128, text: "Monatsverbrauch", styles: t_l}
+        - label: {x: 665, y: 158, text: "\U000F012A", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_m, x: 703, y: 154, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 119, y: 216, width: 254, height: 90, styles: s_cardhl}
+        - label: {x: 133, y: 228, text: "Arbeitszahl heute", styles: t_l}
+        - label: {x: 133, y: 258, text: "\U000F078D", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_az, x: 171, y: 254, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 385, y: 216, width: 254, height: 90, styles: s_card}
+        - label: {x: 399, y: 228, text: "Wärme heute", styles: t_l}
+        - label: {x: 399, y: 258, text: "\U000F050F", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_q, x: 437, y: 254, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 651, y: 216, width: 254, height: 90, styles: s_card}
+        - label: {x: 665, y: 228, text: "Arbeitszahl Monat", styles: t_l}
+        - label: {x: 665, y: 258, text: "\U000F032A", text_font: i_md, text_color: 0xB48BE5}
+        - label: {id: en_azm, x: 703, y: 254, text: "--", styles: t_b, width: 194, long_mode: CLIP}
+        - obj: {x: 119, y: 316, width: 482, height: 176, styles: s_card}
+        - label: {x: 133, y: 324, text: "Elektrische Leistung", styles: t_l}
+        - label: {x: 369, y: 327, text: "10-min-Werte seit Neustart", styles: t_c, width: 218, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 358, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 127, y: 349, text: "3,0", styles: t_c, width: 36, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 408, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 127, y: 399, text: "1,5", styles: t_c, width: 36, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 169, y: 458, width: 418, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 127, y: 449, text: "0", styles: t_c, width: 36, long_mode: CLIP, text_align: RIGHT}
+        - label: {x: 169, y: 464, text: "−24 h", styles: t_c}
+        - label: {x: 547, y: 464, text: "jetzt", styles: t_c, width: 40, long_mode: CLIP, text_align: RIGHT}
+        - line: {id: ch_p_g, points: ["169,458", "170,458"], line_width: 10, line_color: 0xB48BE5, line_opa: 18%, line_rounded: true}
+        - line: {id: ch_p, points: ["169,458", "170,458"], line_width: 3, line_color: 0xB48BE5, line_rounded: true}
+        - label: {id: ch_p_info, x: 229, y: 388, text: "Verlauf baut sich auf", styles: t_c}
+        - obj: {x: 613, y: 316, width: 292, height: 176, styles: s_card}
+        - label: {x: 627, y: 324, text: "Tagesbilanz", styles: t_v, text_color: 0xB48BE5}
+        - button: {x: 787, y: 319, width: 104, height: 30, radius: 8, bg_color: 0x392547, border_width: 2, border_color: 0xB48BE5, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lvgl.page.show: {id: page_9, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 9}}], widgets: [{label: {align: CENTER, text: "Jahr ›", text_font: f_lbl, text_color: 0xB48BE5}}]}
+        - obj: {x: 627, y: 351, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 357, text: "Verdichterstarts", styles: t_l}
+        - label: {id: en_b1, x: 719, y: 356, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 378, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 384, text: "Laufzeit", styles: t_l}
+        - label: {id: en_b2, x: 719, y: 383, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 405, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 411, text: "Abtauungen", styles: t_l}
+        - label: {id: en_b3, x: 719, y: 410, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 432, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 438, text: "Prognose 5 Tage", styles: t_l}
+        - label: {id: en_b4, x: 719, y: 437, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 627, y: 459, width: 264, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 627, y: 465, text: "Wärme Monat", styles: t_l}
+        - label: {id: en_b5, x: 719, y: 464, text: "--", styles: t_v, width: 172, long_mode: CLIP, text_align: RIGHT}
+    - id: page_5
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 300, height: 376, styles: s_card}
+        - label: {x: 133, y: 126, text: "\U000F0F54", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 163, y: 127, text: "Raumtemperaturen", styles: t_v}
+        - obj: {x: 133, y: 158, width: 272, height: 2, radius: 0, bg_color: 0xB48BE5, bg_opa: COVER}
+        - obj: {x: 133, y: 174, width: 272, height: 52, styles: s_chip}
+        - label: {x: 143, y: 188, text: "\U000F04B9", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 175, y: 190, text: "${raum1_name}", styles: t_l}
+        - label: {id: rt_0, x: 269, y: 186, text: "--", styles: t_h, width: 126, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 133, y: 236, width: 272, height: 52, styles: s_chip}
+        - label: {x: 143, y: 250, text: "\U000F1239", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 175, y: 252, text: "${raum2_name}", styles: t_l}
+        - label: {id: rt_1, x: 269, y: 248, text: "--", styles: t_h, width: 126, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 133, y: 298, width: 272, height: 52, styles: s_chip}
+        - label: {x: 143, y: 312, text: "\U000F09A0", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 175, y: 314, text: "${raum3_name}", styles: t_l}
+        - label: {id: rt_2, x: 269, y: 310, text: "--", styles: t_h, width: 126, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 133, y: 360, width: 272, height: 52, styles: s_chip}
+        - label: {x: 143, y: 374, text: "\U000F0A70", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 175, y: 376, text: "${raum4_name}", styles: t_l}
+        - label: {id: rt_3, x: 269, y: 372, text: "--", styles: t_h, width: 126, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 133, y: 422, width: 272, height: 52, styles: s_chip}
+        - label: {x: 143, y: 436, text: "\U000F112B", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 175, y: 438, text: "${raum5_name}", styles: t_l}
+        - label: {id: rt_4, x: 269, y: 434, text: "--", styles: t_h, width: 126, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 431, y: 116, width: 474, height: 376, styles: s_card}
+        - label: {x: 445, y: 126, text: "\U000F0595", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 475, y: 127, text: "Wetter", styles: t_v}
+        - label: {x: 731, y: 130, text: "Met.no", styles: t_c, width: 146, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 445, y: 158, width: 446, height: 2, radius: 0, bg_color: 0xB48BE5, bg_opa: COVER}
+        - label: {id: w_ico, x: 445, y: 168, text: "\U000F0595", text_font: i_xl, text_color: 0xB48BE5}
+        - label: {id: w_temp, x: 561, y: 170, text: "--", styles: t_x}
+        - label: {id: w_txt, x: 561, y: 232, text: "--", styles: t_h, width: 320, long_mode: CLIP}
+        - label: {id: w_hum, x: 561, y: 266, text: "--", styles: t_lm}
+        - label: {id: w_wind, x: 721, y: 266, text: "--", styles: t_lm}
+        - obj: {x: 445, y: 298, width: 446, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 445, y: 304, text: "5-TAGE-VORSCHAU · STROM-PROGNOSE", styles: t_c}
+        - obj: {x: 445, y: 326, width: 84, height: 156, styles: s_chip}
+        - label: {id: fc1_d, x: 445, y: 334, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc1_i, x: 445, y: 360, text: "\U000F0590", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: fc1_mx, x: 445, y: 406, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc1_mn, x: 445, y: 428, text: "--", styles: t_c, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc1_r, x: 445, y: 445, text: "--", styles: t_c, text_color: 0xB48BE5, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc1_k, x: 445, y: 462, text: "", styles: t_cw, width: 84, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 535, y: 326, width: 84, height: 156, styles: s_chip}
+        - label: {id: fc2_d, x: 535, y: 334, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc2_i, x: 535, y: 360, text: "\U000F0590", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: fc2_mx, x: 535, y: 406, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc2_mn, x: 535, y: 428, text: "--", styles: t_c, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc2_r, x: 535, y: 445, text: "--", styles: t_c, text_color: 0xB48BE5, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc2_k, x: 535, y: 462, text: "", styles: t_cw, width: 84, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 625, y: 326, width: 84, height: 156, styles: s_chip}
+        - label: {id: fc3_d, x: 625, y: 334, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc3_i, x: 625, y: 360, text: "\U000F0590", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: fc3_mx, x: 625, y: 406, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc3_mn, x: 625, y: 428, text: "--", styles: t_c, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc3_r, x: 625, y: 445, text: "--", styles: t_c, text_color: 0xB48BE5, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc3_k, x: 625, y: 462, text: "", styles: t_cw, width: 84, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 715, y: 326, width: 84, height: 156, styles: s_chip}
+        - label: {id: fc4_d, x: 715, y: 334, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc4_i, x: 715, y: 360, text: "\U000F0590", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: fc4_mx, x: 715, y: 406, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc4_mn, x: 715, y: 428, text: "--", styles: t_c, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc4_r, x: 715, y: 445, text: "--", styles: t_c, text_color: 0xB48BE5, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc4_k, x: 715, y: 462, text: "", styles: t_cw, width: 84, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 805, y: 326, width: 84, height: 156, styles: s_chip}
+        - label: {id: fc5_d, x: 805, y: 334, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc5_i, x: 805, y: 360, text: "\U000F0590", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: fc5_mx, x: 805, y: 406, text: "--", styles: t_v, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc5_mn, x: 805, y: 428, text: "--", styles: t_c, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc5_r, x: 805, y: 445, text: "--", styles: t_c, text_color: 0xB48BE5, width: 84, long_mode: CLIP, text_align: CENTER}
+        - label: {id: fc5_k, x: 805, y: 462, text: "", styles: t_cw, width: 84, long_mode: CLIP, text_align: CENTER}
+    - id: page_6
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 32, y: 112, width: 450, height: 300, styles: s_card}
+        - label: {x: 56, y: 132, text: "Heiz-Sollwert · P02", styles: t_h}
+        - button: {x: 56, y: 196, width: 60, height: 60, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_vl) = true; id(pend_vl) = std::max(25, id(pend_vl) - 1);'}, {script.execute: vl_show}], widgets: [{label: {align: CENTER, text: "\U000F0374", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: vl_pend, x: 126, y: 178, text: "--", styles: t_H, width: 260, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 396, y: 196, width: 60, height: 60, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_vl) = true; id(pend_vl) = std::min(45, id(pend_vl) + 1);'}, {script.execute: vl_show}], widgets: [{label: {align: CENTER, text: "\U000F0415", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: vl_cur, x: 56, y: 290, text: "--", styles: t_lm, width: 410, long_mode: CLIP}
+        - button: {x: 56, y: 330, width: 170, height: 52, radius: 12, bg_color: 0x392547, border_width: 2, border_color: 0xB48BE5, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{globals.set: {id: pend_act, value: '3'}}, {script.execute: {id: dlg_open, t: !lambda 'char b[140]; snprintf(b, sizeof(b), "Heiz-Sollwert P02 ändern:\n%s  »  %d °C", id(fmt)(id(x_soll).state, 0, "", " °C").c_str(), id(pend_vl)); return std::string(b);'}}], widgets: [{label: {align: CENTER, text: "Übernehmen", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - label: {id: vl_fb, x: 240, y: 337, text: "", styles: t_c, width: 230, long_mode: CLIP}
+        - label: {id: vl_fb2, x: 240, y: 357, text: "", styles: t_c, width: 230, long_mode: CLIP}
+        - obj: {x: 506, y: 112, width: 486, height: 124, styles: s_card}
+        - label: {x: 530, y: 128, text: "Betrieb", styles: t_h}
+        - label: {id: op_state, x: 530, y: 164, text: "--", styles: t_lm, width: 240, long_mode: CLIP}
+        - button: {id: op_ein, x: 786, y: 136, width: 84, height: 52, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{globals.set: {id: pend_act, value: '1'}}, {script.execute: {id: dlg_open, t: !lambda 'return std::string("Betrieb der Wärmepumpe:\nAUS  »  EIN");'}}], widgets: [{label: {id: op_ein_l, align: CENTER, text: "EIN", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - button: {id: op_aus, x: 884, y: 136, width: 84, height: 52, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{globals.set: {id: pend_act, value: '2'}}, {script.execute: {id: dlg_open, t: !lambda 'return std::string("Betrieb der Wärmepumpe:\nEIN  »  AUS\nDie Anlage heizt dann nicht mehr, bis sie wieder eingeschaltet wird.");'}}], widgets: [{label: {id: op_aus_l, align: CENTER, text: "AUS", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - label: {id: op_fb, x: 530, y: 200, text: "", styles: t_c, width: 440, long_mode: CLIP}
+        - obj: {x: 506, y: 248, width: 486, height: 226, styles: s_card}
+        - label: {x: 530, y: 262, text: "Nachtmodus", styles: t_h}
+        - label: {id: n_cur, x: 700, y: 268, text: "--", styles: t_c, width: 268, long_mode: CLIP, text_align: RIGHT}
+        - button: {id: n_ein, x: 530, y: 300, width: 96, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_n) = 1;'}, {script.execute: n_show}], widgets: [{label: {id: n_ein_l, align: CENTER, text: "EIN", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - button: {id: n_aus, x: 636, y: 300, width: 96, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_n) = 0;'}, {script.execute: n_show}], widgets: [{label: {id: n_aus_l, align: CENTER, text: "AUS", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - label: {x: 748, y: 314, text: "Beginn – Ende (volle Stunden)", styles: t_c, width: 220, long_mode: CLIP, text_align: RIGHT}
+        - button: {x: 530, y: 360, width: 48, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_s) = (id(pend_s) + 23) % 24;'}, {script.execute: n_show}], widgets: [{label: {align: CENTER, text: "\U000F0374", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: n_s, x: 578, y: 370, text: "--", styles: t_h, width: 92, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 670, y: 360, width: 48, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_s) = (id(pend_s) + 1) % 24;'}, {script.execute: n_show}], widgets: [{label: {align: CENTER, text: "\U000F0415", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - button: {x: 778, y: 360, width: 48, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_e) = (id(pend_e) + 23) % 24;'}, {script.execute: n_show}], widgets: [{label: {align: CENTER, text: "\U000F0374", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: n_e, x: 826, y: 370, text: "--", styles: t_h, width: 92, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 918, y: 360, width: 48, height: 48, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(edit_n) = true; id(pend_e) = (id(pend_e) + 1) % 24;'}, {script.execute: n_show}], widgets: [{label: {align: CENTER, text: "\U000F0415", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {x: 718, y: 372, text: "bis", styles: t_lm, width: 60, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 818, y: 416, width: 150, height: 48, radius: 12, bg_color: 0x392547, border_width: 2, border_color: 0xB48BE5, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{globals.set: {id: pend_act, value: '4'}}, {script.execute: {id: dlg_open, t: !lambda 'char b[160]; snprintf(b, sizeof(b), "Nachtmodus ändern (3 Schritte):\n%s, %d–%d Uhr", id(pend_n) ? "EIN" : "AUS", id(pend_s), id(pend_e)); return std::string(b);'}}], widgets: [{label: {align: CENTER, text: "Übernehmen", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - label: {id: n_fb, x: 530, y: 422, text: "", styles: t_c, width: 280, long_mode: CLIP}
+        - label: {id: n_fb2, x: 530, y: 442, text: "", styles: t_c, width: 280, long_mode: CLIP}

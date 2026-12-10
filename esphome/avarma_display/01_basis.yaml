@@ -1,0 +1,166 @@
+# avarma-display (Lumen) · 01_basis.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+esphome:
+  includes:
+    - avarma_display/lumen_state.h
+
+globals:
+  - {id: edit_vl, type: bool, initial_value: 'false'}
+  - {id: edit_n, type: bool, initial_value: 'false'}
+  - {id: fb_kind, type: int, initial_value: '0'}
+  - {id: fb_t0, type: uint32_t, initial_value: '0'}
+  - {id: fb_vl, type: int, initial_value: '0'}
+  - {id: fb_n, type: int, initial_value: '0'}
+  - {id: fb_s, type: int, initial_value: '0'}
+  - {id: fb_e, type: int, initial_value: '0'}
+  - {id: send_ok, type: bool, initial_value: 'false'}
+  - {id: ph, type: int, initial_value: '0'}
+  - {id: src_fresh, type: bool, initial_value: 'false'}
+  - {id: ring_rot, type: int, initial_value: '0'}
+  - id: fmt
+    type: std::function<std::string(float, int, const char *, const char *)>
+    initial_value: '[](float x, int d, const char *p, const char *u) -> std::string { if (std::isnan(x)) return std::string(p) + "--"; char b[24]; snprintf(b, sizeof(b), "%.*f", d, x); std::string s(b); for (auto &c : s) if (c == ''.'') c = '',''; return std::string(p) + s + u; }'
+  - {id: pend_act, type: int, initial_value: '0'}
+  - {id: pend_vl, type: int, initial_value: '32'}
+  - {id: pend_n, type: int, initial_value: '0'}
+  - {id: pend_s, type: int, initial_value: '22'}
+  - {id: pend_e, type: int, initial_value: '6'}
+  - {id: br_user, type: int, restore_value: true, initial_value: '100'}
+  - {id: night_dim, type: bool, restore_value: true, initial_value: 'false'}
+  - {id: dimmed, type: bool, initial_value: 'false'}
+  - {id: ns_start, type: int, restore_value: true, initial_value: '22'}
+  - {id: ns_end, type: int, restore_value: true, initial_value: '6'}
+  - {id: ns_level, type: int, restore_value: true, initial_value: '10'}
+  - {id: ad_on, type: bool, restore_value: true, initial_value: 'false'}
+  - {id: dim_lvl, type: int, initial_value: '100'}
+  - {id: cur_page, type: int, initial_value: '0'}
+  - {id: hist_hz, type: 'std::array<float, 144>'}
+  - {id: hist_p, type: 'std::array<float, 144>'}
+  - {id: hist_n, type: int, initial_value: '0'}
+  - id: w_icon
+    type: std::function<std::string(const std::string &)>
+    initial_value: '[](const std::string &s) -> std::string { if (s == "clear-night") return "\U000F0594"; if (s == "cloudy") return "\U000F0590"; if (s == "fog") return "\U000F0591"; if (s == "hail") return "\U000F0592"; if (s == "lightning") return "\U000F0593"; if (s == "lightning-rainy") return "\U000F067E"; if (s == "partlycloudy") return "\U000F0595"; if (s == "pouring") return "\U000F0596"; if (s == "rainy") return "\U000F0597"; if (s == "snowy") return "\U000F0598"; if (s == "snowy-rainy") return "\U000F067F"; if (s == "sunny") return "\U000F0599"; if (s == "windy") return "\U000F059D"; if (s == "windy-variant") return "\U000F059E"; if (s == "exceptional") return "\U000F05D6"; return "\U000F0590"; }'
+  - id: w_name
+    type: std::function<std::string(const std::string &)>
+    initial_value: '[](const std::string &s) -> std::string { if (s == "clear-night") return "Klare Nacht"; if (s == "cloudy") return "Bewölkt"; if (s == "fog") return "Nebel"; if (s == "hail") return "Hagel"; if (s == "lightning") return "Gewitter"; if (s == "lightning-rainy") return "Gewitterregen"; if (s == "partlycloudy") return "Teilweise bewölkt"; if (s == "pouring") return "Starkregen"; if (s == "rainy") return "Regen"; if (s == "snowy") return "Schnee"; if (s == "snowy-rainy") return "Schneeregen"; if (s == "sunny") return "Sonnig"; if (s == "windy") return "Windig"; if (s == "windy-variant") return "Windig, bewölkt"; if (s == "exceptional") return "Unwetter"; return s; }'
+  - id: fc_set
+    type: std::function<void(const std::string &, lv_obj_t *, lv_obj_t *, lv_obj_t *, lv_obj_t *, lv_obj_t *)>
+    initial_value: '[](const std::string &x, lv_obj_t *d, lv_obj_t *ic, lv_obj_t *mx, lv_obj_t *mn, lv_obj_t *r) { std::vector<std::string> p; size_t s0 = 0, e; while ((e = x.find(''|'', s0)) != std::string::npos) { p.push_back(x.substr(s0, e - s0)); s0 = e + 1; } p.push_back(x.substr(s0)); if (p.size() < 5) return; auto c = [](std::string v) { for (auto &ch : v) if (ch == ''.'') ch = '',''; return v; }; auto icon = [](const std::string &s) -> std::string { if (s == "clear-night") return "\U000F0594"; if (s == "cloudy") return "\U000F0590"; if (s == "fog") return "\U000F0591"; if (s == "hail") return "\U000F0592"; if (s == "lightning") return "\U000F0593"; if (s == "lightning-rainy") return "\U000F067E"; if (s == "partlycloudy") return "\U000F0595"; if (s == "pouring") return "\U000F0596"; if (s == "rainy") return "\U000F0597"; if (s == "snowy") return "\U000F0598"; if (s == "snowy-rainy") return "\U000F067F"; if (s == "sunny") return "\U000F0599"; if (s == "windy") return "\U000F059D"; if (s == "windy-variant") return "\U000F059E"; if (s == "exceptional") return "\U000F05D6"; return "\U000F0590"; }; lv_label_set_text(d, p[0].c_str()); lv_label_set_text(ic, icon(p[1]).c_str()); lv_label_set_text(mx, (c(p[2]) + "°").c_str()); lv_label_set_text(mn, (c(p[3]) + "°").c_str()); lv_label_set_text(r, (c(p[4]) + " mm").c_str()); }'
+  - id: ampel_col
+    type: std::function<lv_color_t(const std::string &)>
+    initial_value: '[](const std::string &s) -> lv_color_t { if (s == "ok") return lv_color_hex(0x6FCF97); if (s == "warnung") return lv_color_hex(0xF2B766); if (s == "kritisch") return lv_color_hex(0xEF6B6B); return lv_color_hex(0x655F6D); }'
+  - id: pill
+    type: std::function<void(lv_obj_t *, lv_obj_t *, const char *, uint32_t)>
+    initial_value: '[](lv_obj_t *b, lv_obj_t *t, const char *s, uint32_t c) { lv_label_set_text(t, s); lv_obj_set_style_text_color(t, lv_color_hex(c), 0); lv_obj_set_style_border_color(b, lv_color_hex(c), 0); }'
+
+font:
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_cap
+    size: 14
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_lbl
+    size: 17
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 600}
+    id: f_val
+    size: 20
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_head
+    size: 24
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 600}
+    id: f_ttl
+    size: 30
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_big
+    size: 34
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: ["−", "•", "–", "„", "“", "″", "›", "—", "…", "»"]
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_xl
+    size: 52
+    bpp: 4
+    glyphs: "0123456789 °C,.-–"
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_num
+    size: 44
+    bpp: 4
+    glyphs: "0123456789 ,.-–—"
+  - file: {type: gfonts, family: Open Sans, weight: 400}
+    id: f_huge
+    size: 80
+    bpp: 4
+    glyphs: "0123456789 °,.-–—"
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: i_sm
+    size: 22
+    bpp: 4
+    glyphs: ["\U000F05D6", "\U000F1239", "\U000F112B", "\U000F0F54", "\U000F0317", "\U000F035D", "\U000F0379", "\U000F09A0", "\U000F0A70", "\U000F04B9", "\U000F04E1", "\U000F051F", "\U000F078D", "\U000F0590", "\U000F0591", "\U000F0592", "\U000F0593", "\U000F067E", "\U000F0594", "\U000F0595", "\U000F0596", "\U000F0597", "\U000F0598", "\U000F067F", "\U000F0599", "\U000F059D", "\U000F059E"]
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: i_md
+    size: 30
+    bpp: 4
+    glyphs: ["\U000F0026", "\U000F012A", "\U000F0142", "\U000F0150", "\U000F01FA", "\U000F0241", "\U000F032A", "\U000F035D", "\U000F035E", "\U000F035F", "\U000F0360", "\U000F0374", "\U000F0415", "\U000F095B", "\U000F0717", "\U000F04E1", "\U000F050F", "\U000F1066", "\U000F078D"]
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: i_lg
+    size: 46
+    bpp: 4
+    glyphs: ["\U000F05D6", "\U000F01FA", "\U000F0210", "\U000F0590", "\U000F0591", "\U000F0592", "\U000F0593", "\U000F067E", "\U000F0594", "\U000F0595", "\U000F0596", "\U000F0597", "\U000F0598", "\U000F067F", "\U000F0599", "\U000F059D", "\U000F059E"]
+  - file: "https://github.com/Templarian/MaterialDesign-Webfont/raw/v7.4.47/fonts/materialdesignicons-webfont.ttf"
+    id: i_xl
+    size: 96
+    bpp: 4
+    glyphs: ["\U000F05D6", "\U000F0590", "\U000F0591", "\U000F0592", "\U000F0593", "\U000F067E", "\U000F0594", "\U000F0595", "\U000F0596", "\U000F0597", "\U000F0598", "\U000F067F", "\U000F0599", "\U000F059D", "\U000F059E"]
+
+image:
+  - {platform: file, file: avarma_display/speicher500.svg, id: img_sp500, resize: 114x174, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/puffer60.svg, id: img_p60, resize: 76x112, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/aussengeraet.svg, id: img_wp, resize: 112x98, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/lumen_ring_t.svg, id: lumen_ring_t, resize: 400x200, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/lumen_ring_b.svg, id: lumen_ring_b, resize: 400x200, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/lumen_wp.svg, id: lumen_wp, resize: 244x244, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/lumen_sp500.svg, id: lumen_sp, resize: 159x370, type: RGB565, transparency: alpha_channel}
+  - {platform: file, file: avarma_display/lumen_frost.svg, id: lumen_frost, resize: 400x400, type: GRAYSCALE, transparency: alpha_channel}
+
+time:
+  - platform: homeassistant
+    id: ha_time
+    on_time:
+      - seconds: 0
+        then:
+          - script.execute: uhr_update
+    on_time_sync:
+      - script.execute: uhr_update
+      - script.execute: ns_show
+
+interval:
+  - interval: 10s
+    then:
+      - script.execute: hdr_update
+      - script.execute: heat_update
+      - script.execute: idle_check
+  - interval: 10min
+    then:
+      - script.execute: hist_add
+  - interval: 1s
+    then:
+      - script.execute: fb_check
+  - interval: 250ms
+    then:
+      - script.execute: ring_anim

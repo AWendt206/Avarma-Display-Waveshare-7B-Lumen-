@@ -1,0 +1,236 @@
+# =====================================================================
+# avarma-display · Home-Assistant-Paket
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+#
+# Liefert dem Display die Werte, die es nicht direkt aus Sensoren lesen kann:
+#   - 5-Tage-Wettervorschau            -> input_text.display_wetter_tag_1..5
+#   - Monatsstatistik Strom/Wärme      -> input_text.display_statistik_monate
+#   - Kältekreis-Trend (Wochenmittel)  -> input_text.display_kaltekreis_trend
+#   - Heizsaison + Vorsaison           -> input_text.display_heizsaison
+#   - 5-Tage-Stromprognose             -> input_text.display_stromprognose
+#   - Aufheizzeit des letzten Zyklus   -> input_number.avarma_letzte_aufheizzeit
+#   - Datenalter des Gateways          -> sensor.avarma_gateway_datenalter
+#
+# Voraussetzungen:
+#   - Projekt avarma-ha (https://github.com/AWendt206/) mit den Paketen
+#     avarma_basis, avarma_ampel, avarma_betrieb, avarma_energie, avarma_diagnose
+#   - Wetter-Entität weather.forecast_home (Standard der Met.no-Integration)
+#   - Recorder/Langzeitstatistik aktiv (Standard)
+#
+# WICHTIG: Nichts in diesem Paket schreibt an die Wärmepumpe.
+# =====================================================================
+
+input_text:
+  display_wetter_tag_1: { name: "Display Wetter Tag 1", max: 100 }
+  display_wetter_tag_2: { name: "Display Wetter Tag 2", max: 100 }
+  display_wetter_tag_3: { name: "Display Wetter Tag 3", max: 100 }
+  display_wetter_tag_4: { name: "Display Wetter Tag 4", max: 100 }
+  display_wetter_tag_5: { name: "Display Wetter Tag 5", max: 100 }
+  display_statistik_monate: { name: "Display Statistik Monate", max: 255 }
+  display_kaltekreis_trend: { name: "Display Kältekreis Trend", max: 255 }
+  display_heizsaison: { name: "Display Heizsaison", max: 255 }
+  display_stromprognose: { name: "Display Stromprognose", max: 255 }
+
+input_number:
+  avarma_letzte_aufheizzeit:
+    name: "Avarma letzte Aufheizzeit"
+    min: 0
+    max: 1440
+    step: 1
+    mode: box
+    unit_of_measurement: "min"
+    icon: mdi:timer-sand
+
+input_datetime:
+  avarma_aufheizzyklus_start:
+    name: "Avarma Aufheizzyklus Start"
+    has_date: true
+    has_time: true
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        seconds: "/30"
+    sensor:
+      - name: "Avarma Gateway Datenalter"
+        unique_id: avarma_gateway_datenalter
+        default_entity_id: sensor.avarma_gateway_datenalter
+        unit_of_measurement: "s"
+        device_class: duration
+        # Zeit seit der letzten Meldung des ESPHome-Gateways.
+        # Bevorzugt den Herzschlag-Sensor „Laufzeit Gateway“ (uptime, meldet jede Minute –
+        # siehe docs/gateway-herzschlag.md). Ohne ihn Rückfall auf die Außentemperatur; die
+        # meldet nur bei Wertänderung, deshalb kann dann fälschlich „Daten veraltet“ erscheinen.
+        state: >
+          {% set hb = states.sensor.hausinstallation_avarma_laufzeit_gateway %}
+          {% set s = hb if hb is not none and hb.state not in ['unavailable', 'unknown']
+                     else states.sensor.hausinstallation_avarma_aussentemperatur %}
+          {{ ((now() - s.last_reported).total_seconds()) | round(0) if s is not none else none }}
+
+automation:
+  # ------------------------------------------------------------------ Wetter
+  - id: avarma_display_wettervorschau
+    alias: "Display – Wettervorschau aktualisieren"
+    description: >
+      Schreibt die 5-Tage-Vorschau von weather.forecast_home alle 30 Minuten in
+      input_text.display_wetter_tag_1..5 (Format: Wochentag|Zustand|Max|Min|Niederschlag).
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: "/30"
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.forecast_home
+        data:
+          type: daily
+        response_variable: wf
+      - variables:
+          fc: "{{ wf['weather.forecast_home'].forecast }}"
+          wd: "{{ ['Mo','Di','Mi','Do','Fr','Sa','So'] }}"
+      - repeat:
+          for_each: [1, 2, 3, 4, 5]
+          sequence:
+            - action: input_text.set_value
+              target:
+                entity_id: "input_text.display_wetter_tag_{{ repeat.item }}"
+              data:
+                value: >-
+                  {% set f = fc[repeat.item - 1] %}{{ wd[(as_datetime(f.datetime) | as_local).weekday()] }}|{{ f.condition }}|{{ '%.1f' | format(f.temperature | float(0)) }}|{{ '%.1f' | format(f.templow | float(0)) }}|{{ '%.1f' | format(f.precipitation | float(0)) }}
+
+  # ------------------------------------------------------------------ Aufheizzeit
+  - id: avarma_display_aufheizzeit
+    alias: "Avarma letzte Aufheizzeit merken"
+    description: >
+      Aufheizzyklus = Verdichterlauf, der erst endet, wenn der Verdichter mindestens 3 min aus ist
+      (kurze Stopps bei der Abtauung zählen nicht als Ende).
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.avarma_verdichter_lauft
+        from: "off"
+        to: "on"
+        id: start
+      - trigger: state
+        entity_id: binary_sensor.avarma_verdichter_lauft
+        from: "on"
+        to: "off"
+        for: { minutes: 3 }
+        id: ende
+    actions:
+      - choose:
+          - conditions:
+              - condition: trigger
+                id: start
+              - condition: template
+                value_template: "{{ (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() >= 180 }}"
+            sequence:
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: input_datetime.avarma_aufheizzyklus_start
+                data:
+                  timestamp: "{{ as_timestamp(trigger.to_state.last_changed) }}"
+          - conditions:
+              - condition: trigger
+                id: ende
+            sequence:
+              - variables:
+                  dauer: "{{ ((as_timestamp(trigger.to_state.last_changed) - state_attr('input_datetime.avarma_aufheizzyklus_start', 'timestamp') | float(0)) / 60) | round(0) }}"
+              - if:
+                  - condition: template
+                    value_template: "{{ 3 <= dauer | int(0) <= 1440 }}"
+                then:
+                  - action: input_number.set_value
+                    target:
+                      entity_id: input_number.avarma_letzte_aufheizzeit
+                    data:
+                      value: "{{ dauer }}"
+
+  # ------------------------------------------------------------------ Statistik + Kältekreis-Trend
+  - id: avarma_display_statistik
+    alias: "Display Statistik und Kältekreis-Trend aktualisieren"
+    description: >
+      Stündlich aus der Langzeitstatistik: Monatsverbrauch Strom und Wärme der letzten 12 Monate
+      (MM:strom:waerme;...) sowie Wochenmittel von Unterkühlung, Überhitzung und EEV-Öffnung der
+      letzten 8 Wochen (KW:sc:sh:eev;...).
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: 7
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: recorder.get_statistics
+        data:
+          statistic_ids: [sensor.avarma_strom_energie, sensor.avarma_warmemenge_monat]
+          start_time: "{{ (now().replace(day=1, hour=0, minute=0, second=0, microsecond=0) - timedelta(days=330)).replace(day=1).isoformat() }}"
+          period: month
+          types: [change]
+        response_variable: mon
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.display_statistik_monate
+        data:
+          value: >-
+            {% set s = mon.statistics.get('sensor.avarma_strom_energie', []) %}{% set w = mon.statistics.get('sensor.avarma_warmemenge_monat', []) %}{% set ns = namespace(out=[]) %}{% set base = now().year * 12 + now().month - 1 %}{% for i in range(12) %}{% set idx = base - 11 + i %}{% set key = '%04d-%02d' | format(idx // 12, idx % 12 + 1) %}{% set n2 = namespace(e='', q='') %}{% for x in s %}{% if as_local(as_datetime(x.start)).strftime('%Y-%m') == key and x.change is not none %}{% set n2.e = x.change | round(0) | int %}{% endif %}{% endfor %}{% for x in w %}{% if as_local(as_datetime(x.start)).strftime('%Y-%m') == key and x.change is not none %}{% set n2.q = x.change | round(0) | int %}{% endif %}{% endfor %}{% set ns.out = ns.out + ['%02d:%s:%s' | format(idx % 12 + 1, n2.e, n2.q)] %}{% endfor %}{{ ns.out | join(';') }}
+      - action: recorder.get_statistics
+        data:
+          statistic_ids: [sensor.avarma_mq_sc_stabil, sensor.avarma_mq_sh_stabil, sensor.hausinstallation_avarma_expansionsventil_schritte]
+          start_time: "{{ (now() - timedelta(days=now().weekday() + 49)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+          period: week
+          types: [mean]
+        response_variable: wk
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.display_kaltekreis_trend
+        data:
+          value: >-
+            {% set sc = wk.statistics.get('sensor.avarma_mq_sc_stabil', []) %}{% set sh = wk.statistics.get('sensor.avarma_mq_sh_stabil', []) %}{% set ev = wk.statistics.get('sensor.hausinstallation_avarma_expansionsventil_schritte', []) %}{% set mo = (now() - timedelta(days=now().weekday())).date() %}{% set ns = namespace(out=[]) %}{% for i in range(8) %}{% set d = mo - timedelta(days=7 * (7 - i)) %}{% set key = d.isoformat() %}{% set n2 = namespace(a='', b='', c='') %}{% for x in sc %}{% if as_local(as_datetime(x.start)).date().isoformat() == key and x.mean is not none %}{% set n2.a = x.mean | round(1) %}{% endif %}{% endfor %}{% for x in sh %}{% if as_local(as_datetime(x.start)).date().isoformat() == key and x.mean is not none %}{% set n2.b = x.mean | round(1) %}{% endif %}{% endfor %}{% for x in ev %}{% if as_local(as_datetime(x.start)).date().isoformat() == key and x.mean is not none %}{% set n2.c = x.mean | round(0) | int %}{% endif %}{% endfor %}{% set ns.out = ns.out + ['%02d:%s:%s:%s' | format(d.isocalendar()[1], n2.a, n2.b, n2.c)] %}{% endfor %}{{ ns.out | join(';') }}
+
+  # ------------------------------------------------------------------ Heizsaison + Stromprognose
+  - id: avarma_display_saison_prognose
+    alias: "Display Heizsaison und Stromprognose aktualisieren"
+    description: >
+      (1) Heizsaison: Beginn = erster Tag ab September mit mindestens 3 kWh Strom, Ende = letzter
+      solcher Tag vor Juni (Saison|Beginn|Ende|Strom|Wärme|Vorsaison|Beginn|Ende|Strom).
+      (2) Stromprognose: lineare Regression Tagesstrom ~ Tagesmittel Außentemperatur der Heiztage
+      der letzten 31 Tage, angewendet auf die 5-Tage-Vorhersage (Wd:kWh;...|Summe|a|b|n).
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        minutes: 9
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_text.display_wetter_tag_1
+    actions:
+      - variables:
+          cy: "{{ now().year if now().month >= 9 else now().year - 1 }}"
+      - action: recorder.get_statistics
+        data:
+          statistic_ids: [sensor.avarma_strom_energie, sensor.avarma_warmemenge_monat]
+          start_time: "{{ now().replace(year=cy - 1, month=9, day=1, hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+          period: day
+          types: [change]
+        response_variable: sd
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.display_heizsaison
+        data:
+          value: >-
+            {% set d = sd.statistics.get('sensor.avarma_strom_energie', []) %}{% set hq = sd.statistics.get('sensor.avarma_warmemenge_monat', []) %}{% set ns = namespace(fc=none, lc=none, fp=none, lp=none) %}{% for x in d %}{% set dt = as_local(as_datetime(x.start)).date() %}{% set sy = dt.year if dt.month >= 9 else dt.year - 1 %}{% if x.change is not none and x.change >= 3 and dt.month not in [6, 7, 8] %}{% if sy == cy %}{% if ns.fc is none %}{% set ns.fc = dt %}{% endif %}{% set ns.lc = dt %}{% elif sy == cy - 1 %}{% if ns.fp is none %}{% set ns.fp = dt %}{% endif %}{% set ns.lp = dt %}{% endif %}{% endif %}{% endfor %}{% set s = namespace(c=0, p=0, q=0) %}{% for x in d %}{% set dt = as_local(as_datetime(x.start)).date() %}{% if x.change is not none %}{% if ns.fc is not none and dt >= ns.fc %}{% set s.c = s.c + x.change %}{% endif %}{% if ns.fp is not none and dt >= ns.fp and dt <= ns.lp %}{% set s.p = s.p + x.change %}{% endif %}{% endif %}{% endfor %}{% for x in hq %}{% set dt = as_local(as_datetime(x.start)).date() %}{% if x.change is not none and ns.fc is not none and dt >= ns.fc %}{% set s.q = s.q + x.change %}{% endif %}{% endfor %}{% set ended = ns.lc is not none and (now().date() - ns.lc).days > 14 and now().month in [3, 4, 5, 6, 7, 8] %}{{ '%d/%02d' | format(cy, (cy + 1) % 100) }}|{{ ns.fc.strftime('%d.%m.%Y') if ns.fc is not none else '' }}|{{ ns.lc.strftime('%d.%m.%Y') if ended else '' }}|{{ s.c | round(0) | int }}|{{ s.q | round(0) | int }}|{{ '%d/%02d' | format(cy - 1, cy % 100) }}|{{ ns.fp.strftime('%d.%m.%Y') if ns.fp is not none else '' }}|{{ ns.lp.strftime('%d.%m.%Y') if ns.lp is not none else '' }}|{{ s.p | round(0) | int }}
+      - action: recorder.get_statistics
+        data:
+          statistic_ids: [sensor.avarma_strom_energie, sensor.hausinstallation_avarma_aussentemperatur]
+          start_time: "{{ (now() - timedelta(days=31)).replace(hour=0, minute=0, second=0, microsecond=0).isoformat() }}"
+          period: day
+          types: [change, mean]
+        response_variable: pq
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.display_stromprognose
+        data:
+          value: >-
+            {% set e = pq.statistics.get('sensor.avarma_strom_energie', []) %}{% set t = pq.statistics.get('sensor.hausinstallation_avarma_aussentemperatur', []) %}{% set ns = namespace(n=0, sx=0, sy=0, sxx=0, sxy=0) %}{% for x in e %}{% if x.change is not none and x.change >= 3 and as_local(as_datetime(x.start)).date() < now().date() %}{% for y in t %}{% if y.start == x.start and y.mean is not none %}{% set ns.n = ns.n + 1 %}{% set ns.sx = ns.sx + y.mean %}{% set ns.sy = ns.sy + x.change %}{% set ns.sxx = ns.sxx + y.mean * y.mean %}{% set ns.sxy = ns.sxy + y.mean * x.change %}{% endif %}{% endfor %}{% endif %}{% endfor %}{% set den = ns.n * ns.sxx - ns.sx * ns.sx %}{% if ns.n >= 7 and den != 0 %}{% set b = (ns.n * ns.sxy - ns.sx * ns.sy) / den %}{% set a = (ns.sy - b * ns.sx) / ns.n %}{% set out = namespace(l=[], s=0) %}{% for i in range(1, 6) %}{% set p = states('input_text.display_wetter_tag_' ~ i).split('|') %}{% if p | length >= 4 %}{% set tm = (p[2] | float(0) + p[3] | float(0)) / 2 %}{% set v = [0, a + b * tm] | max | round(0) | int %}{% set out.l = out.l + [p[0] ~ ':' ~ v] %}{% set out.s = out.s + v %}{% endif %}{% endfor %}{{ out.l | join(';') }}|{{ out.s }}|{{ a | round(2) }}|{{ b | round(2) }}|{{ ns.n }}{% endif %}

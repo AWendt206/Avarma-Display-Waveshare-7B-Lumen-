@@ -1,0 +1,260 @@
+# =====================================================================
+# avarma-display · OPTIONAL: Adapter für Panasonic Aquarea mit HeishaMon
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+#
+# Liest die HeishaMon-MQTT-Topics direkt und legt Entitäten mit den Namen an,
+# die das Display erwartet (sensor.hausinstallation_avarma_* und binary_sensor.avarma_*).
+# Dadurch muss am Display (ESPHome) nichts geändert werden.
+#
+# Voraussetzungen:
+#   - MQTT-Integration in Home Assistant, HeishaMon sendet an den Broker
+#   - MQTT-Basis-Topic "panasonic_heat_pump" (Standard). Anderes Topic? -> überall ersetzen.
+#   - Topic-Namen nach HeishaMon MQTT-Topics.md (Egyras/HeishaMon)
+#
+# NICHT zusammen mit avarma-ha/avarma_basis.yaml verwenden (gleiche Entitäts-IDs).
+# avarma-ha/avarma_energie.yaml kann zusätzlich genutzt werden (siehe Anleitung).
+#
+# Schreibende Entitäten (ganz unten) schalten die Wärmepumpe! Sie werden nur vom
+# Bestätigungsdialog des Displays benutzt. Wer das nicht will: den Abschnitt löschen.
+# =====================================================================
+
+mqtt:
+  sensor:
+    # ---- Temperaturen und Hydraulik ----
+    - name: "Hausinstallation Avarma Vorlauftemperatur"
+      unique_id: heishamon_avd_vorlauf
+      state_topic: "panasonic_heat_pump/main/Main_Outlet_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Rücklauftemperatur"
+      unique_id: heishamon_avd_ruecklauf
+      state_topic: "panasonic_heat_pump/main/Main_Inlet_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Außentemperatur"
+      unique_id: heishamon_avd_aussen
+      state_topic: "panasonic_heat_pump/main/Outside_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Wasserdurchfluss"
+      unique_id: heishamon_avd_durchfluss
+      state_topic: "panasonic_heat_pump/main/Pump_Flow"
+      unit_of_measurement: "L/min"
+      device_class: volume_flow_rate
+      state_class: measurement
+    # ---- Verdichter / Lüfter ----
+    - name: "Hausinstallation Avarma Verdichterfrequenz Ist"
+      unique_id: heishamon_avd_frequenz
+      state_topic: "panasonic_heat_pump/main/Compressor_Freq"
+      unit_of_measurement: "Hz"
+      device_class: frequency
+      state_class: measurement
+    - name: "Hausinstallation Avarma Verdichterstrom"
+      unique_id: heishamon_avd_strom_a
+      state_topic: "panasonic_heat_pump/main/Compressor_Current"
+      unit_of_measurement: "A"
+      device_class: current
+      state_class: measurement
+    - name: "Hausinstallation Avarma Lüfter 1 Drehzahl"
+      unique_id: heishamon_avd_luefter
+      state_topic: "panasonic_heat_pump/main/Fan1_Motor_Speed"
+      unit_of_measurement: "rpm"
+      state_class: measurement
+    # ---- Kältekreis (Näherungen, siehe Anleitung) ----
+    - name: "Hausinstallation Avarma Heißgastemperatur"
+      unique_id: heishamon_avd_heissgas
+      state_topic: "panasonic_heat_pump/main/Discharge_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Kondensationstemperatur"
+      unique_id: heishamon_avd_kondensation
+      state_topic: "panasonic_heat_pump/main/Inside_Pipe_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Sauggastemperatur"
+      unique_id: heishamon_avd_sauggas
+      state_topic: "panasonic_heat_pump/main/Eva_Outlet_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Lamellentemperatur"
+      unique_id: heishamon_avd_lamelle
+      state_topic: "panasonic_heat_pump/main/Outside_Pipe_Temp"
+      unit_of_measurement: "°C"
+      device_class: temperature
+      state_class: measurement
+    - name: "Hausinstallation Avarma Hochdruck"
+      unique_id: heishamon_avd_hochdruck
+      state_topic: "panasonic_heat_pump/main/High_Pressure"
+      value_template: "{{ (value | float(0) * 0.980665) | round(2) }}"   # kgf/cm² -> bar
+      unit_of_measurement: "bar"
+      device_class: pressure
+      state_class: measurement
+    - name: "Hausinstallation Avarma Niederdruck"
+      unique_id: heishamon_avd_niederdruck
+      state_topic: "panasonic_heat_pump/main/Low_Pressure"
+      value_template: "{{ (value | float(0) * 0.980665) | round(2) }}"   # kgf/cm² -> bar
+      unit_of_measurement: "bar"
+      device_class: pressure
+      state_class: measurement
+    # ---- Rohwerte für die Templates unten ----
+    - name: "HeishaMon Heatpump State"
+      unique_id: heishamon_avd_hp_state
+      state_topic: "panasonic_heat_pump/main/Heatpump_State"
+    - name: "HeishaMon Defrosting State"
+      unique_id: heishamon_avd_defrost
+      state_topic: "panasonic_heat_pump/main/Defrosting_State"
+    - name: "HeishaMon Operating Mode State"
+      unique_id: heishamon_avd_opmode
+      state_topic: "panasonic_heat_pump/main/Operating_Mode_State"
+    - name: "HeishaMon Error"
+      unique_id: heishamon_avd_error
+      state_topic: "panasonic_heat_pump/main/Error"
+    - name: "HeishaMon Heating Mode"
+      unique_id: heishamon_avd_heating_mode
+      state_topic: "panasonic_heat_pump/main/Heating_Mode"   # 0 = Heizkurve, 1 = direkte Temperatur
+    - name: "HeishaMon Z1 Heat Request Temp"
+      unique_id: heishamon_avd_z1_req
+      state_topic: "panasonic_heat_pump/main/Z1_Heat_Request_Temp"
+    - name: "HeishaMon Quiet Mode Schedule"
+      unique_id: heishamon_avd_quiet_sched
+      state_topic: "panasonic_heat_pump/main/Quiet_Mode_Schedule"
+    - name: "HeishaMon Strom Leistung"
+      unique_id: heishamon_avd_p_el
+      state_topic: "panasonic_heat_pump/main/Heat_Power_Consumption"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+    - name: "HeishaMon Wärme Leistung"
+      unique_id: heishamon_avd_p_th
+      state_topic: "panasonic_heat_pump/main/Heat_Power_Production"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+sensor:
+  # Strom-Energie aus der internen Leistungsangabe (grob, ±200 W). Besser: eigener Zähler.
+  - platform: integration
+    source: sensor.heishamon_strom_leistung
+    name: "HeishaMon Strom Energie"
+    unique_id: heishamon_avd_e_el
+    unit_prefix: k
+    round: 3
+    method: left
+  # Tageszähler, die das Display anzeigt
+  - platform: history_stats
+    name: "Avarma Laufzeit heute"
+    unique_id: heishamon_avd_laufzeit_heute
+    entity_id: binary_sensor.avarma_verdichter_lauft
+    state: "on"
+    type: time
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
+  - platform: history_stats
+    name: "Avarma Verdichterstarts heute"
+    unique_id: heishamon_avd_starts_heute
+    entity_id: binary_sensor.avarma_verdichter_lauft
+    state: "on"
+    type: count
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
+  - platform: history_stats
+    name: "Avarma Abtauungen heute"
+    unique_id: heishamon_avd_abtau_heute
+    entity_id: binary_sensor.avarma_abtauung
+    state: "on"
+    type: count
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"
+
+template:
+  - binary_sensor:
+      - name: "Avarma Verdichter läuft"
+        unique_id: heishamon_avd_verdichter_lauft
+        default_entity_id: binary_sensor.avarma_verdichter_lauft
+        state: "{{ states('sensor.hausinstallation_avarma_verdichterfrequenz_ist') | float(0) > 0 }}"
+      - name: "Avarma Abtauung"
+        unique_id: heishamon_avd_abtauung
+        default_entity_id: binary_sensor.avarma_abtauung
+        state: "{{ is_state('sensor.heishamon_defrosting_state', '1') }}"
+      - name: "Avarma Fehler aktiv"
+        unique_id: heishamon_avd_fehler_aktiv
+        default_entity_id: binary_sensor.avarma_fehler_aktiv
+        state: "{{ states('sensor.heishamon_error') not in ['', 'No error', 'unknown', 'unavailable'] }}"
+      - name: "Avarma Alarm"
+        unique_id: heishamon_avd_alarm
+        default_entity_id: binary_sensor.avarma_alarm
+        state: "{{ false }}"
+      - name: "Hausinstallation Avarma Status"
+        unique_id: heishamon_avd_status
+        default_entity_id: binary_sensor.hausinstallation_avarma_status
+        device_class: connectivity
+        state: >
+          {% set s = states.sensor.hausinstallation_avarma_vorlauftemperatur %}
+          {{ s is not none and (now() - s.last_reported).total_seconds() < 300 }}
+    sensor:
+      - name: "Avarma Modus"
+        unique_id: heishamon_avd_modus
+        default_entity_id: sensor.avarma_modus
+        state: >
+          {% set m = states('sensor.heishamon_operating_mode_state') | int(-1) %}
+          {{ {0: 'Heizen', 1: 'Kühlen', 2: 'Heizen', 3: 'Warmwasser', 4: 'Heizen', 5: 'Kühlen',
+              6: 'Heizen', 7: 'Kühlen', 8: 'Kühlen'}.get(m, '') }}
+      - name: "Avarma aktive Fehler"
+        unique_id: heishamon_avd_aktive_fehler
+        default_entity_id: sensor.avarma_aktive_fehler
+        state: "{{ states('sensor.heishamon_error') }}"
+      - name: "Avarma Ø Laufzeit pro Start"
+        unique_id: heishamon_avd_lz_pro_start
+        default_entity_id: sensor.avarma_o_laufzeit_pro_start
+        unit_of_measurement: "min"
+        state: >
+          {% set n = states('sensor.avarma_verdichterstarts_heute') | int(0) %}
+          {{ (states('sensor.avarma_laufzeit_heute') | float(0) * 60 / n) | round(0) if n > 0 else none }}
+
+  # ------------------------------------------------------------------
+  # SCHREIBENDE ENTITÄTEN – schalten die Wärmepumpe über HeishaMon.
+  # Das Display benutzt sie nur nach Bestätigungsdialog.
+  # ------------------------------------------------------------------
+  - select:
+      - name: "Hausinstallation Avarma Betrieb"
+        unique_id: heishamon_avd_betrieb
+        default_entity_id: select.hausinstallation_avarma_betrieb
+        options: "{{ ['EIN', 'AUS'] }}"
+        state: "{{ 'EIN' if is_state('sensor.heishamon_heatpump_state', '1') else 'AUS' }}"
+        select_option:
+          - action: mqtt.publish
+            data:
+              topic: panasonic_heat_pump/commands/SetHeatpump
+              payload: "{{ 1 if option == 'EIN' else 0 }}"
+      - name: "Hausinstallation Avarma Nachtmodus"
+        unique_id: heishamon_avd_nachtmodus
+        default_entity_id: select.hausinstallation_avarma_nachtmodus
+        options: "{{ ['EIN', 'AUS'] }}"
+        state: "{{ 'EIN' if is_state('sensor.heishamon_quiet_mode_schedule', '1') else 'AUS' }}"
+        select_option:
+          # schaltet nur den vorhandenen Flüstermodus-Zeitplan ein/aus (Zeiten an der Fernbedienung)
+          - action: mqtt.publish
+            data:
+              topic: panasonic_heat_pump/commands/SetQuietModeSchedule
+              payload: "{{ 1 if option == 'EIN' else 0 }}"
+    number:
+      - name: "Hausinstallation Avarma Vorlauf-Sollwert Heizen"
+        unique_id: heishamon_avd_vl_soll
+        default_entity_id: number.hausinstallation_avarma_vorlauf_sollwert_heizen
+        # nur im Modus "direkte Temperatur" sinnvoll; bei Heizkurve ist der Wert eine Verschiebung -5..+5
+        availability: "{{ is_state('sensor.heishamon_heating_mode', '1') }}"
+        state: "{{ states('sensor.heishamon_z1_heat_request_temp') | float(0) }}"
+        min: 25
+        max: 45
+        step: 1
+        set_value:
+          - action: mqtt.publish
+            data:
+              topic: panasonic_heat_pump/commands/SetZ1HeatRequestTemperature
+              payload: "{{ value | int }}"

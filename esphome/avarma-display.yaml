@@ -1,0 +1,177 @@
+# =====================================================================
+# avarma-display (Lumen) – 7"-Touch-Display für die Avarma 12 kW Wärmepumpe
+# Waveshare ESP32-S3-Touch-LCD-7B (1024 × 600, GT911, CH32V003-Expander)
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+#
+# Diese Datei ist die EINZIGE, die du normalerweise anpassen musst:
+#   1. substitutions  – Gerätename und deine Raumsensoren
+#   2. secrets.yaml   – WLAN, API-Schlüssel, OTA-Passwort (Vorlage: secrets.example.yaml)
+# Der Ordner avarma_display/ muss neben dieser Datei liegen.
+# =====================================================================
+
+substitutions:
+  name: avarma-display
+  friendly_name: Avarma Display
+
+  # ---- Räume (Seite „Haus & Wetter“; Raum 1–3 auch „wärmster/kältester Raum“ auf „Hydraulik“) ----
+  # Hinweis: Entitäts-IDs werden 1:1 übernommen – sie müssen in deinem Home Assistant existieren.
+  raum1_name: Wohnzimmer
+  raum1_sensor: sensor.wohnzimmer_temperatur
+  raum2_name: Büro
+  raum2_sensor: sensor.buero_temperatur
+  raum3_name: Badezimmer
+  raum3_sensor: sensor.badezimmer_temperatur
+  raum4_name: Küche
+  raum4_sensor: sensor.kueche_temperatur
+  raum5_name: Dachboden
+  raum5_sensor: sensor.dachboden_temperatur
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    - priority: -100
+      then:
+        - lambda: 'lv_obj_move_foreground(id(dlg));'
+
+esp32:
+  variant: esp32s3
+  flash_size: 8MB
+  # Der Aufbau der 12 LVGL-Seiten beim Start dauert länger als der Standard-Watchdog (5 s).
+  # Ohne diese Zeile startet das Gerät nach einem OTA-Update neu und fällt still auf die
+  # vorherige Firmware zurück (OTA-Rollback) – obwohl das Update "OTA successful" meldet.
+  watchdog_timeout: 30s
+  framework:
+    type: esp-idf
+    advanced:
+      execute_from_psram: true
+      loop_task_stack_size: 16384
+
+logger:
+
+api:
+  encryption:
+    key: !secret display_api_key
+
+ota:
+  - platform: esphome
+    password: !secret display_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Avarma-Display Fallback"
+    password: !secret display_ap_password
+
+captive_portal:
+
+# ---------------------------------------------------------------------------
+# Hardware Waveshare ESP32-S3-Touch-LCD-7B
+# Pinbelegung nach agillis/esphome-modular-lvgl-buttons und Waveshare-Wiki.
+# Kein cpu_frequency 240MHz (führt laut Community zur Bootschleife).
+# ---------------------------------------------------------------------------
+psram:
+  mode: octal
+  speed: 80MHz
+
+preferences:
+  flash_write_interval: 5min
+
+i2c:
+  - id: bus_a
+    sda: GPIO8
+    scl: GPIO9
+    scan: true
+
+waveshare_io_ch32v003:
+  - id: wave_io
+    address: 0x24
+    i2c_id: bus_a
+
+power_supply:
+  - id: wave_io_backlight_enable
+    pin:
+      waveshare_io_ch32v003: wave_io
+      number: 2
+      mode:
+        output: true
+    enable_time: 0ms
+    keep_on_time: 0ms
+
+output:
+  - platform: waveshare_io_ch32v003
+    id: pwm_backlight_output
+    power_supply: wave_io_backlight_enable
+    inverted: true
+    zero_means_zero: true
+    safe_pwm_levels:
+      min_value: 1
+      max_value: 247
+
+light:
+  - platform: monochromatic
+    output: pwm_backlight_output
+    name: "Display Hintergrundlicht"
+    icon: mdi:lightbulb-on
+    id: display_backlight
+    restore_mode: RESTORE_DEFAULT_ON
+    default_transition_length: 750ms
+
+touchscreen:
+  platform: gt911
+  id: my_touchscreen
+  display: my_display
+  i2c_id: bus_a
+  interrupt_pin: GPIO4
+  reset_pin:
+    waveshare_io_ch32v003: wave_io
+    number: 1
+    mode: OUTPUT
+
+display:
+  - platform: mipi_rgb
+    model: RPI
+    id: my_display
+    update_interval: never
+    auto_clear_enabled: false
+    color_order: RGB
+    pclk_frequency: 30MHZ
+    dimensions:
+      width: 1024
+      height: 600
+    de_pin:
+      number: 5
+    hsync_pin:
+      number: 46
+      ignore_strapping_warning: true
+    vsync_pin:
+      number: 3
+      ignore_strapping_warning: true
+    pclk_pin: 7
+    pclk_inverted: true
+    reset_pin:
+      waveshare_io_ch32v003: wave_io
+      number: 3
+    hsync_back_porch: 152
+    hsync_front_porch: 48
+    hsync_pulse_width: 162
+    vsync_back_porch: 13
+    vsync_front_porch: 3
+    vsync_pulse_width: 45
+    data_pins:
+      red: [1, 2, 42, 41, 40]
+      blue: [14, 38, 18, 17, 10]
+      green: [39, 0, 45, 48, 47, 21]
+
+# ---------------------------------------------------------------------------
+# Oberfläche „Lumen“ (LVGL) – 12 Seiten, Skripte, Sensoren, Grafiken
+# Start: Übersicht mit Metallring · Anlage · Bedienen · Menü (+ alle technischen Seiten)
+# ---------------------------------------------------------------------------
+packages:
+  basis: !include avarma_display/01_basis.yaml
+  skripte: !include avarma_display/02_skripte.yaml
+  sensoren: !include avarma_display/03_sensoren.yaml
+  oberflaeche: !include avarma_display/04_oberflaeche.yaml
+  seiten: !include avarma_display/05_seiten.yaml
+  seiten_lumen: !include avarma_display/06_seiten_lumen.yaml

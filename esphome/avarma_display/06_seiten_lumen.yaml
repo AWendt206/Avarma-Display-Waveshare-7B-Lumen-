@@ -1,0 +1,295 @@
+# avarma-display (Lumen) · 06_seiten_lumen.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+lvgl:
+  pages:
+    - id: page_7
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 380, height: 376, styles: s_card}
+        - label: {x: 133, y: 126, text: "\U000F0379", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 163, y: 127, text: "Display", styles: t_v}
+        - obj: {x: 133, y: 158, width: 352, height: 2, radius: 0, bg_color: 0xB48BE5, bg_opa: COVER}
+        - label: {x: 133, y: 174, text: "Helligkeit", styles: t_l}
+        - label: {id: br_val, x: 369, y: 174, text: "--", styles: t_v, text_color: 0xB48BE5, width: 116, long_mode: CLIP, text_align: RIGHT}
+        - slider: {id: sl_br, x: 143, y: 216, width: 332, height: 14, min_value: 5, max_value: 100, value: 100, bg_color: 0x2A2236, radius: 7, indicator: {bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: HOR}, knob: {bg_color: 0xB48BE5, pad_all: 6}, on_value: [{lvgl.label.update: {id: br_val, text: !lambda 'char b[8]; snprintf(b, 8, "%d %%", (int) x); return std::string(b);'}}], on_release: [{globals.set: {id: br_user, value: !lambda 'return (int) x;'}}, {globals.set: {id: dimmed, value: 'false'}}, {light.turn_on: {id: display_backlight, brightness: !lambda 'return x / 100.0f;'}}]}
+        - label: {x: 133, y: 258, text: "Nachtschaltung", styles: t_l}
+        - button: {id: ns_b, x: 369, y: 248, width: 116, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(night_dim) = !id(night_dim);'}, {script.execute: ns_show}], widgets: [{label: {id: ns_l, align: CENTER, text: "Aus", text_font: f_val, text_color: 0xF5EFFA}}]}
+        - label: {x: 133, y: 296, text: "Beginn", styles: t_c}
+        - button: {x: 133, y: 314, width: 44, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_start) = (id(ns_start) + 23) % 24;'}, {script.execute: ns_show}], widgets: [{label: {align: CENTER, text: "\U000F0374", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: ns_s, x: 177, y: 323, text: "--", styles: t_v, width: 82, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 259, y: 314, width: 44, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_start) = (id(ns_start) + 1) % 24;'}, {script.execute: ns_show}], widgets: [{label: {align: CENTER, text: "\U000F0415", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {x: 315, y: 296, text: "Ende", styles: t_c}
+        - button: {x: 315, y: 314, width: 44, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_end) = (id(ns_end) + 23) % 24;'}, {script.execute: ns_show}], widgets: [{label: {align: CENTER, text: "\U000F0374", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {id: ns_e, x: 359, y: 323, text: "--", styles: t_v, width: 82, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 441, y: 314, width: 44, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_end) = (id(ns_end) + 1) % 24;'}, {script.execute: ns_show}], widgets: [{label: {align: CENTER, text: "\U000F0415", text_font: i_md, text_color: 0xF5EFFA}}]}
+        - label: {x: 133, y: 366, text: "Helligkeit nachts", styles: t_c}
+        - button: {id: nl0, x: 133, y: 384, width: 112, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_level) = 0;'}, {script.execute: ns_show}], widgets: [{label: {id: nl0_l, align: CENTER, text: "Aus", text_font: f_val, text_color: 0xF5EFFA}}]}
+        - button: {id: nl1, x: 253, y: 384, width: 112, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_level) = 10;'}, {script.execute: ns_show}], widgets: [{label: {id: nl1_l, align: CENTER, text: "10 %", text_font: f_val, text_color: 0xF5EFFA}}]}
+        - button: {id: nl2, x: 373, y: 384, width: 112, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ns_level) = 30;'}, {script.execute: ns_show}], widgets: [{label: {id: nl2_l, align: CENTER, text: "30 %", text_font: f_val, text_color: 0xF5EFFA}}]}
+        - label: {x: 133, y: 442, text: "Auto-Dimmen nach 5 min", styles: t_l}
+        - button: {id: ad_b, x: 369, y: 432, width: 116, height: 40, radius: 12, bg_color: 0x2A2236, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lambda: 'id(ad_on) = !id(ad_on);'}, {script.execute: ns_show}], widgets: [{label: {id: ad_l, align: CENTER, text: "Aus", text_font: f_val, text_color: 0xF5EFFA}}]}
+        - obj: {x: 511, y: 116, width: 394, height: 376, styles: s_card}
+        - label: {x: 525, y: 126, text: "\U000F0317", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 555, y: 127, text: "Verbindung & Messstellen", styles: t_v}
+        - obj: {x: 525, y: 158, width: 366, height: 2, radius: 0, bg_color: 0xB48BE5, bg_opa: COVER}
+        - label: {x: 525, y: 174, text: "Home Assistant", styles: t_l}
+        - label: {id: sy_ha, x: 681, y: 174, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 201, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 209, text: "Avarma-Gateway", styles: t_l}
+        - label: {id: sy_gw, x: 681, y: 209, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 236, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 244, text: "Datenalter Gateway", styles: t_l}
+        - label: {id: sy_age, x: 681, y: 244, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 271, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 279, text: "WLAN Display", styles: t_l}
+        - label: {id: sy_rssi, x: 681, y: 279, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 306, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 314, text: "IP-Adresse", styles: t_l}
+        - label: {id: sy_ip, x: 681, y: 314, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 341, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 349, text: "ESPHome", styles: t_l}
+        - label: {id: sy_ver, x: 681, y: 349, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 376, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 384, text: "Laufzeit Display", styles: t_l}
+        - label: {id: sy_up, x: 681, y: 384, text: "--", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 411, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 419, text: "Ohne Bedienung", styles: t_l}
+        - label: {x: 681, y: 419, text: "nach 2 min Übersicht", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 525, y: 446, width: 366, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 525, y: 454, text: "Gedimmt / aus", styles: t_l}
+        - label: {x: 681, y: 454, text: "Berührung weckt", styles: t_l, text_color: 0xB48BE5, width: 210, long_mode: CLIP, text_align: RIGHT}
+    - id: page_8
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - button: {x: 32, y: 112, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_2, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 2}}], widgets: [{label: {x: 20, y: 20, text: "Kältekreis", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Drücke · Temperaturen · Kennwerte", styles: t_c}}]}
+        - button: {x: 357, y: 112, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_3, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 3}}], widgets: [{label: {x: 20, y: 20, text: "Analyse", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Frequenz · Taktung · Tageszähler", styles: t_c}}]}
+        - button: {x: 682, y: 112, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_4, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 4}}], widgets: [{label: {x: 20, y: 20, text: "Energie", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Leistung · Verbrauch · Arbeitszahl", styles: t_c}}]}
+        - button: {x: 32, y: 226, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_5, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 5}}], widgets: [{label: {x: 20, y: 20, text: "Haus & Wetter", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Raumtemperaturen · 5-Tage-Prognose", styles: t_c}}]}
+        - button: {x: 357, y: 226, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_9, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 9}}], widgets: [{label: {x: 20, y: 20, text: "Statistik", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Monate · Saison · Vergleich", styles: t_c}}]}
+        - button: {x: 682, y: 226, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_10, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 10}}], widgets: [{label: {x: 20, y: 20, text: "Diagnose", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Füllmengen-Indizien · Status", styles: t_c}}]}
+        - button: {x: 32, y: 340, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_7, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 7}}], widgets: [{label: {x: 20, y: 20, text: "System", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Helligkeit · Verbindung · Nachtabsenkung", styles: t_c}}]}
+        - button: {x: 357, y: 340, width: 311, height: 100, radius: 12, bg_color: 0x211B2C, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x392547, border_color: 0xB68AEA}, on_click: [{lvgl.page.show: {id: page_1, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 1}}], widgets: [{label: {x: 20, y: 20, text: "Hydraulik", styles: t_h}}, {label: {x: 20, y: 60, width: 271, long_mode: CLIP, text: "Vorlauf · Rücklauf · Aufheizzeit · Räume", styles: t_c}}]}
+    - id: page_9
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 786, height: 300, styles: s_card}
+        - label: {x: 133, y: 124, text: "Strom und Wärme · letzte 12 Monate", styles: t_l}
+        - label: {x: 133, y: 146, text: "Strom gemessen · Wärme berechnet · kWh", styles: t_c}
+        - obj: {x: 725, y: 129, width: 12, height: 12, radius: 3, bg_color: 0x7A6E8A, bg_opa: COVER}
+        - label: {x: 743, y: 126, text: "Strom", styles: t_c}
+        - obj: {x: 813, y: 129, width: 12, height: 12, radius: 3, bg_color: 0xB48BE5, bg_opa: COVER}
+        - label: {x: 831, y: 126, text: "Wärme", styles: t_c, text_color: 0xB48BE5}
+        - obj: {x: 183, y: 174, width: 708, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {id: st_max, x: 127, y: 165, text: "--", styles: t_c, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 183, y: 252, width: 708, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {id: st_mid, x: 127, y: 243, text: "--", styles: t_c, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 183, y: 330, width: 708, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 127, y: 321, text: "0", styles: t_c, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - bar: {id: st_e0, x: 195, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q0, x: 214, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m0, x: 183, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve0, x: 183, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq0, x: 183, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a0, x: 183, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e1, x: 254, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q1, x: 273, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m1, x: 242, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve1, x: 242, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq1, x: 242, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a1, x: 242, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e2, x: 313, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q2, x: 332, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m2, x: 301, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve2, x: 301, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq2, x: 301, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a2, x: 301, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e3, x: 372, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q3, x: 391, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m3, x: 360, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve3, x: 360, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq3, x: 360, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a3, x: 360, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e4, x: 431, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q4, x: 450, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m4, x: 419, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve4, x: 419, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq4, x: 419, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a4, x: 419, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e5, x: 490, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q5, x: 509, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m5, x: 478, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve5, x: 478, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq5, x: 478, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a5, x: 478, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e6, x: 549, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q6, x: 568, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m6, x: 537, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve6, x: 537, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq6, x: 537, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a6, x: 537, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e7, x: 608, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q7, x: 627, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m7, x: 596, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve7, x: 596, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq7, x: 596, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a7, x: 596, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e8, x: 667, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q8, x: 686, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m8, x: 655, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve8, x: 655, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq8, x: 655, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a8, x: 655, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e9, x: 726, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q9, x: 745, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m9, x: 714, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve9, x: 714, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq9, x: 714, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a9, x: 714, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e10, x: 785, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q10, x: 804, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m10, x: 773, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve10, x: 773, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq10, x: 773, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a10, x: 773, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: st_e11, x: 844, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x4A4057, bg_grad_color: 0x7A6E8A, bg_grad_dir: VER}}
+        - bar: {id: st_q11, x: 863, y: 174, width: 16, height: 156, min_value: 0, max_value: 300, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: st_m11, x: 832, y: 334, text: "--", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_ve11, x: 832, y: 350, text: "", styles: t_c, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_vq11, x: 832, y: 366, text: "", styles: t_c, text_color: 0xB48BE5, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {id: st_a11, x: 832, y: 382, text: "", styles: t_cw, width: 59, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 127, y: 350, text: "Strom", styles: t_c, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - label: {x: 127, y: 366, text: "Wärme", styles: t_c, text_color: 0xB48BE5, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - label: {x: 127, y: 382, text: "AZ", styles: t_cw, width: 52, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 119, y: 428, width: 254, height: 64, styles: s_cardhl}
+        - label: {id: sa_cap, x: 131, y: 434, text: "Heizsaison", styles: t_c, width: 230, long_mode: CLIP}
+        - label: {id: sa_e, x: 131, y: 456, text: "--", styles: t_h}
+        - obj: {x: 385, y: 428, width: 254, height: 64, styles: s_card}
+        - label: {id: sp_cap, x: 397, y: 434, text: "Vorsaison", styles: t_c, width: 230, long_mode: CLIP}
+        - label: {id: sp_e, x: 397, y: 456, text: "--", styles: t_h}
+        - obj: {x: 651, y: 428, width: 254, height: 64, styles: s_card}
+        - label: {x: 663, y: 434, text: "Wärme · Arbeitszahl lfd. Jahr", styles: t_c, width: 230, long_mode: CLIP}
+        - label: {id: sj_q, x: 663, y: 456, text: "--", styles: t_h}
+        - label: {id: sj_az, x: 781, y: 462, text: "--", styles: t_c, text_color: 0xB48BE5, width: 112, long_mode: CLIP, text_align: RIGHT}
+    - id: page_10
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 254, height: 300, styles: s_card}
+        - label: {x: 133, y: 126, text: "Unterkühlung", styles: t_v}
+        - label: {x: 133, y: 150, text: "Wochenmittel · Heizbetrieb", styles: t_c}
+        - label: {id: tr_sc_now, x: 133, y: 170, text: "--", styles: t_b, width: 226, long_mode: CLIP}
+        - label: {id: tr_sc_d, x: 133, y: 210, text: "--", styles: t_c, text_color: 0xB48BE5, width: 226, long_mode: CLIP}
+        - obj: {x: 133, y: 360, width: 226, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - bar: {id: tr_sc0, x: 139, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw0, x: 131, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc1, x: 167, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw1, x: 159, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc2, x: 195, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw2, x: 187, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc3, x: 223, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw3, x: 215, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc4, x: 251, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw4, x: 243, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc5, x: 279, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw5, x: 271, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc6, x: 307, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw6, x: 299, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sc7, x: 335, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_scw7, x: 327, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 133, y: 390, text: "Mangel-Indiz: fällt über Wochen", styles: t_c, width: 226, long_mode: CLIP}
+        - obj: {x: 385, y: 116, width: 254, height: 300, styles: s_card}
+        - label: {x: 399, y: 126, text: "Ventilöffnung EEV", styles: t_v}
+        - label: {x: 399, y: 150, text: "Wochenmittel · Heizbetrieb", styles: t_c}
+        - label: {id: tr_ev_now, x: 399, y: 170, text: "--", styles: t_b, width: 226, long_mode: CLIP}
+        - label: {id: tr_ev_d, x: 399, y: 210, text: "--", styles: t_c, text_color: 0xB48BE5, width: 226, long_mode: CLIP}
+        - obj: {x: 399, y: 360, width: 226, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - bar: {id: tr_ev0, x: 405, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw0, x: 397, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev1, x: 433, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw1, x: 425, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev2, x: 461, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw2, x: 453, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev3, x: 489, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw3, x: 481, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev4, x: 517, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw4, x: 509, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev5, x: 545, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw5, x: 537, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev6, x: 573, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw6, x: 565, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_ev7, x: 601, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_evw7, x: 593, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 399, y: 390, text: "Mangel-Indiz: öffnet immer weiter", styles: t_c, width: 226, long_mode: CLIP}
+        - obj: {x: 651, y: 116, width: 254, height: 300, styles: s_card}
+        - label: {x: 665, y: 126, text: "Überhitzung", styles: t_v}
+        - label: {x: 665, y: 150, text: "Wochenmittel · Heizbetrieb", styles: t_c}
+        - label: {id: tr_sh_now, x: 665, y: 170, text: "--", styles: t_b, width: 226, long_mode: CLIP}
+        - label: {id: tr_sh_d, x: 665, y: 210, text: "--", styles: t_c, text_color: 0xB48BE5, width: 226, long_mode: CLIP}
+        - obj: {x: 665, y: 360, width: 226, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - bar: {id: tr_sh0, x: 671, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw0, x: 663, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh1, x: 699, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw1, x: 691, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh2, x: 727, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw2, x: 719, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh3, x: 755, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw3, x: 747, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh4, x: 783, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw4, x: 775, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh5, x: 811, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw5, x: 803, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh6, x: 839, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw6, x: 831, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - bar: {id: tr_sh7, x: 867, y: 240, width: 16, height: 120, min_value: 0, max_value: 100, value: 0, radius: 8, bg_color: 0x2A2236, bg_opa: TRANSP, indicator: {radius: 8, bg_color: 0x8C6BC2, bg_grad_color: 0xB48BE5, bg_grad_dir: VER}}
+        - label: {id: tr_shw7, x: 859, y: 364, text: "--", styles: t_c, width: 32, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 665, y: 390, text: "Mangel-Indiz: steigt deutlich", styles: t_c, width: 226, long_mode: CLIP}
+        - obj: {x: 119, y: 428, width: 786, height: 64, styles: s_card}
+        - label: {x: 133, y: 436, text: "Kältemittel verbraucht sich nicht. Ein Mangel zeigt sich nur gemeinsam und über Wochen: Unterkühlung fällt,", styles: t_cw, width: 758, long_mode: CLIP}
+        - label: {x: 133, y: 456, text: "Ventil öffnet weiter, Überhitzung steigt. Dann Dichtheitsprüfung durch einen Fachbetrieb (R290) – nicht selbst nachfüllen.", styles: t_cw, width: 758, long_mode: CLIP}
+    - id: page_11
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - label: {x: 30, y: 106, text: "Vier Fühler · zwei Speicher", styles: t_c}
+        - image: {src: lumen_wp, x: 76, y: 182}
+        - label: {x: 76, y: 418, text: "AVARMA 12 kW", styles: t_h, width: 244, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 76, y: 448, text: "Monoblock-Wärmepumpe", styles: t_lm, width: 244, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 98, y: 474, width: 200, height: 50, radius: 12, bg_color: 0x211B2C, border_width: 2, border_color: 0x3A3047, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lvgl.page.show: {id: page_1, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 1}}], widgets: [{label: {align: CENTER, text: "Technische Details", text_font: f_lbl, text_color: 0xF5EFFA}}]}
+        - image: {src: lumen_sp, x: 486, y: 86}
+        - label: {x: 456, y: 458, text: "Speicher 2 · 500 l", styles: t_v, width: 219, long_mode: CLIP, text_align: CENTER}
+        - label: {id: sp3_note, x: 456, y: 482, text: "Fühler nicht verbunden", styles: t_c, width: 219, long_mode: CLIP, text_align: CENTER}
+        - obj: {id: ntcb3, x: 504, y: 174, width: 124, height: 4, radius: 2, bg_color: 0x655F6D, bg_opa: COVER, shadow_width: 22, shadow_color: 0x655F6D, shadow_opa: 40%}
+        - obj: {x: 499, y: 190, width: 134, height: 66, radius: 8, bg_color: 0x15121D, bg_opa: COVER, border_width: 1, border_color: 0x3A3047, opa: 90%}
+        - label: {x: 499, y: 195, text: "Oben · NTC 3", styles: t_c, width: 134, long_mode: CLIP, text_align: CENTER}
+        - label: {id: ntc3, x: 499, y: 215, text: "—", styles: t_h, text_color: 0xB9B0C7, width: 134, long_mode: CLIP, text_align: CENTER}
+        - obj: {id: ntcb4, x: 504, y: 327, width: 124, height: 4, radius: 2, bg_color: 0x655F6D, bg_opa: COVER, shadow_width: 22, shadow_color: 0x655F6D, shadow_opa: 40%}
+        - obj: {x: 499, y: 343, width: 134, height: 66, radius: 8, bg_color: 0x15121D, bg_opa: COVER, border_width: 1, border_color: 0x3A3047, opa: 90%}
+        - label: {x: 499, y: 348, text: "Unten · NTC 4", styles: t_c, width: 134, long_mode: CLIP, text_align: CENTER}
+        - label: {id: ntc4, x: 499, y: 368, text: "—", styles: t_h, text_color: 0xB9B0C7, width: 134, long_mode: CLIP, text_align: CENTER}
+        - image: {src: lumen_sp, x: 735, y: 86}
+        - label: {x: 705, y: 458, text: "Speicher 1 · 500 l", styles: t_v, width: 219, long_mode: CLIP, text_align: CENTER}
+        - label: {id: sp1_note, x: 705, y: 482, text: "Fühler nicht verbunden", styles: t_c, width: 219, long_mode: CLIP, text_align: CENTER}
+        - obj: {id: ntcb1, x: 753, y: 174, width: 124, height: 4, radius: 2, bg_color: 0x655F6D, bg_opa: COVER, shadow_width: 22, shadow_color: 0x655F6D, shadow_opa: 40%}
+        - obj: {x: 748, y: 190, width: 134, height: 66, radius: 8, bg_color: 0x15121D, bg_opa: COVER, border_width: 1, border_color: 0x3A3047, opa: 90%}
+        - label: {x: 748, y: 195, text: "Oben · NTC 1", styles: t_c, width: 134, long_mode: CLIP, text_align: CENTER}
+        - label: {id: ntc1, x: 748, y: 215, text: "—", styles: t_h, text_color: 0xB9B0C7, width: 134, long_mode: CLIP, text_align: CENTER}
+        - obj: {id: ntcb2, x: 753, y: 327, width: 124, height: 4, radius: 2, bg_color: 0x655F6D, bg_opa: COVER, shadow_width: 22, shadow_color: 0x655F6D, shadow_opa: 40%}
+        - obj: {x: 748, y: 343, width: 134, height: 66, radius: 8, bg_color: 0x15121D, bg_opa: COVER, border_width: 1, border_color: 0x3A3047, opa: 90%}
+        - label: {x: 748, y: 348, text: "Unten · NTC 2", styles: t_c, width: 134, long_mode: CLIP, text_align: CENTER}
+        - label: {id: ntc2, x: 748, y: 368, text: "—", styles: t_h, text_color: 0xB9B0C7, width: 134, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 330, y: 508, text: "Rücklauf: Heizkreise › Speicher 1 › Speicher 2 › 60-l-Puffer › Wärmepumpe", styles: t_c, width: 670, long_mode: CLIP, text_align: RIGHT}

@@ -1,0 +1,592 @@
+# avarma-display (Lumen) · 02_skripte.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+script:
+  - id: uhr_update
+    then:
+      - lvgl.label.update: {id: uhr, text: !lambda 'return id(ha_time).now().strftime("%H:%M");'}
+  - id: nav_set
+    parameters:
+      n: int
+    then:
+      - lambda: |-
+          static const char *sub[] = {"Betriebsübersicht", "Hydraulik · technische Details", "Kältekreis", "Analyse & Diagnose", "Energie & Effizienz", "Haus & Wetter", "Bedienen · Änderungen mit Bestätigung", "System & Verbindung", "Mehr von deiner Anlage", "Statistik & Heizsaison", "Diagnose · Füllmengen-Indizien", "Anlage & Speicher"};
+          lv_obj_t *b[] = {id(nav0), id(nav1), id(nav2), id(nav3)};
+          lv_obj_t *l[] = {id(nav0_l), id(nav1_l), id(nav2_l), id(nav3_l)};
+          int a = n == 0 ? 0 : (n == 11 || n == 1) ? 1 : n == 6 ? 2 : 3;
+          for (int i = 0; i < 4; i++) {
+            lv_obj_set_style_bg_opa(b[i], i == a ? LV_OPA_COVER : LV_OPA_TRANSP, 0);
+            lv_obj_set_style_border_width(b[i], i == a ? 1 : 0, 0);
+            lv_obj_set_style_text_color(l[i], lv_color_hex(i == a ? 0xF5EFFA : 0xB9B0C7), 0);
+          }
+          lv_label_set_text(id(p_sub), sub[n]);
+          // Bedienen verlassen: unbestaetigte Entwuerfe verwerfen und auf den Anlagenwert zuruecksetzen (sendet nichts)
+          bool leave6 = id(cur_page) == 6 && n != 6;
+          id(cur_page) = n;
+          if (leave6 && id(fb_kind) == 0) { id(edit_vl) = false; id(edit_n) = false; id(vl_sync).execute(); id(n_sync).execute(); }
+          if (n == 0) id(status_update).execute();
+  - id: hdr_update
+    then:
+      - lambda: |-
+          bool ha = api::global_api_server != nullptr && api::global_api_server->is_connected();
+          float age = id(x_avarma_gateway_datenalter).state;
+          bool gwk = id(b_gw).has_state();
+          bool gw = gwk && id(b_gw).state;
+          id(src_fresh) = lumen::source_fresh(ha, gwk, gw, age);
+          char b[64];
+          const char *src; uint32_t sc;
+          if (!ha) { src = "Home Assistant getrennt"; sc = 0xF2B766; }
+          else if (!gwk) { src = "Daten fehlen"; sc = 0xF2B766; }
+          else if (!gw) { src = "Gateway offline"; sc = 0xF2B766; }
+          else if (!std::isfinite(age) || age < 0) { src = "Datenalter unbekannt"; sc = 0xF2B766; }
+          else if (age > 300) { src = nullptr; snprintf(b, sizeof(b), "Daten veraltet · %d min alt", (int) (age / 60)); sc = 0xF2B766; }
+          else { src = nullptr; snprintf(b, sizeof(b), "Daten aktuell · %d s", (int) age); sc = 0xB9B0C7; }
+          lv_label_set_text(id(hd_age), src ? src : b);
+          lv_obj_set_style_text_color(id(hd_age), lv_color_hex(sc), 0);
+          float r = id(d_rssi).state;
+          lv_label_set_text(id(sy_ha), ha ? "verbunden" : "getrennt");
+          lv_label_set_text(id(sy_gw), !gwk ? "unbekannt" : (gw ? "online" : "offline"));
+          if (!std::isfinite(age)) snprintf(b, sizeof(b), "--"); else if (age < 120) snprintf(b, sizeof(b), "%d s", (int) age); else snprintf(b, sizeof(b), "%d min", (int) (age / 60));
+          lv_label_set_text(id(sy_age), b);
+          if (std::isnan(r)) snprintf(b, sizeof(b), "--"); else snprintf(b, sizeof(b), "%d dBm", (int) r);
+          lv_label_set_text(id(sy_rssi), b);
+          float up = id(d_up).state;
+          if (std::isnan(up)) snprintf(b, sizeof(b), "--"); else if (up < 86400) snprintf(b, sizeof(b), "%.1f h", up / 3600.0f); else snprintf(b, sizeof(b), "%.1f Tage", up / 86400.0f);
+          lv_label_set_text(id(sy_up), b);
+      - script.execute: status_update
+  - id: pill_update
+    then:
+      - lambda: |-
+          std::string m = id(t_modus).state;
+          std::string u = m;
+          for (auto &c : u) c = toupper(c);
+          lv_label_set_text(id(k_modus), u.empty() ? "--" : u.c_str());
+  - id: status_update
+    then:
+      - lambda: |-
+          // Lumen-Zustandslogik (lumen_state.h): erst Quelle/Flags, dann Alarm, Abtauung, Betrieb.
+          std::string bt = id(t_betrieb).state;
+          lumen::Inputs in;
+          in.source_fresh = id(src_fresh);
+          in.flags_complete = id(b_verdichter).has_state() && id(b_abtau).has_state() && id(b_fehler).has_state() &&
+                              id(b_alarm).has_state() && (bt == "EIN" || bt == "AUS");
+          in.fault = id(b_fehler).state; in.alarm = id(b_alarm).state; in.defrost = id(b_abtau).state;
+          in.compressor = id(b_verdichter).state; in.operation_on = bt == "EIN";
+          lumen::Phase p = lumen::resolve(in);
+          id(ph) = (int) p;
+          std::string s, o;
+          bool alarm_known = id(b_fehler).has_state() && (id(b_fehler).state || (id(b_alarm).has_state() && id(b_alarm).state));
+          std::string m = id(t_modus).state;
+          std::string betrieb = m == "Kühlen" ? "Kühlbetrieb" : (m == "Warmwasser" ? "Warmwasserbetrieb" : (m == "Heizen" ? "Heizbetrieb" : (m.empty() ? std::string("Betrieb") : m)));
+          switch (p) {
+            case lumen::Phase::FAULT: { std::string f = id(t_fehler).state; s = "Störung" + (f.empty() || f == "keine" ? std::string("") : ": " + f); o = "Störung – Hinweis prüfen"; break; }
+            case lumen::Phase::DEFROST: s = "Abtauung"; o = "Abtauung läuft"; break;
+            case lumen::Phase::RUNNING: s = "Verdichter läuft"; o = betrieb; break;
+            case lumen::Phase::IDLE: s = "Bereit / Heizpause"; o = "Bereit · Verdichter steht"; break;
+            case lumen::Phase::OFF: s = "Anlage ausgeschaltet"; o = "Betrieb AUS"; break;
+            default:
+              if (!in.source_fresh) { s = (id(x_avarma_gateway_datenalter).state > 300) ? "Daten veraltet" : "Daten fehlen"; if (alarm_known) s += " · letzter bekannter Alarm"; }
+              else if (!in.flags_complete) s = "Daten fehlen";
+              else s = "Status prüfen";
+              o = s;
+          }
+          uint32_t c = lumen::phase_color(p);
+          lv_label_set_text(id(hd_state), s.c_str());
+          lv_obj_set_style_text_color(id(hd_state), lv_color_hex(p == lumen::Phase::UNKNOWN ? 0xF2B766 : (p == lumen::Phase::IDLE || p == lumen::Phase::OFF ? 0xB9B0C7 : c)), 0);
+          lv_label_set_text(id(ov_state), o.c_str());
+          lv_obj_set_style_text_color(id(ov_state), lv_color_hex(p == lumen::Phase::UNKNOWN ? 0xF2B766 : (p == lumen::Phase::IDLE || p == lumen::Phase::OFF ? 0xB9B0C7 : c)), 0);
+          // Lichtbogen: nur Zustand, ruhig ausser bei laufendem Verdichter; bei unbekannter Quelle aus
+          lv_obj_set_style_arc_color(id(ov_arc), lv_color_hex(c), LV_PART_INDICATOR);
+          lv_obj_set_style_arc_opa(id(ov_arc), p == lumen::Phase::UNKNOWN ? LV_OPA_TRANSP : (p == lumen::Phase::OFF ? LV_OPA_40 : LV_OPA_COVER), LV_PART_INDICATOR);
+          // Frost nur bei realer Abtauung mit frischer Quelle (DEFROST setzt source_fresh + flags voraus)
+          if (p == lumen::Phase::DEFROST) lv_obj_clear_flag(id(ov_frost), LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(id(ov_frost), LV_OBJ_FLAG_HIDDEN);
+  - id: ring_anim
+    then:
+      - lambda: |-
+          if (!lumen::ring_moving((lumen::Phase) id(ph), id(cur_page) == 0, id(dimmed), false) || id(ph) != (int) lumen::Phase::RUNNING) return;
+          id(ring_rot) = (id(ring_rot) + 3) % 360;
+          lv_arc_set_rotation(id(ov_arc), id(ring_rot));
+  - id: spr_update
+    then:
+      - lambda: |-
+          float s = id(x_ha_vorlauftemperatur).state - id(x_ha_rucklauftemperatur).state;
+          lv_label_set_text(id(an_spr), id(fmt)(s, 1, "", " K").c_str());
+          lv_label_set_text(id(an_v2), id(fmt)(s, 1, "", " K").c_str());
+          lv_label_set_text(id(h_spr), id(fmt)(s, 1, "", "").c_str());
+  - id: sch_update
+    then:
+      - lambda: |-
+          std::string a = id(fmt)(id(x_ha_verdichterfrequenz_ist).state, 0, "", " Hz") + " · " + id(fmt)(id(x_ha_verdichterstrom).state, 1, "", " A");
+          lv_label_set_text(id(k_hzA), a.c_str());
+          std::string l = id(fmt)(id(x_ha_aussentemperatur).state, 1, "Luft ", " °C") + " · " + id(fmt)(id(x_ha_lamellentemperatur).state, 1, "Lamelle ", " °C") + " · " + id(fmt)(id(x_ha_lufter_1_drehzahl).state, 0, "Lüfter ", " U/min");
+          lv_label_set_text(id(k_luft), l.c_str());
+  - id: wetter_update
+    then:
+      - lambda: |-
+          std::string c = id(t_wetter).state;
+          lv_label_set_text(id(w_ico), id(w_icon)(c).c_str());
+          lv_label_set_text(id(w_txt), id(w_name)(c).c_str());
+  - id: ampel_update
+    then:
+      - lambda: |-
+          std::string s[] = {id(t_st_uberhitzung).state, id(t_st_unterkuhlung).state, id(t_st_temperaturhub).state,
+                             id(t_st_luft_verdampfung).state, id(t_st_kondensation_vorlauf).state, id(t_st_spreizung).state};
+          int ok = 0, warn = 0, krit = 0;
+          for (auto &x : s) { if (x == "ok") ok++; else if (x == "warnung") warn++; else if (x == "kritisch") krit++; }
+          const char *t; uint32_t c, bg;
+          if (krit) { t = "Grenzwert!"; c = 0xEF6B6B; bg = 0x2E1A1F; }
+          else if (warn) { t = "Abweichung"; c = 0xF2B766; bg = 0x2E2418; }
+          else if (ok == 6) { t = "Alle im Richtwert"; c = 0x6FCF97; bg = 0x1B2621; }
+          else { t = "nicht bewertbar"; c = 0x655F6D; bg = 0x1E1A26; }
+          lv_label_set_text(id(amp_txt), t);
+          lv_label_set_text(id(an_v4), t);
+          lv_obj_set_style_text_color(id(an_v4), lv_color_hex(c), 0);
+          lv_obj_set_style_bg_color(id(amp_dot), lv_color_hex(c), 0);
+          lv_obj_set_style_border_color(id(amp_box), lv_color_hex(c), 0);
+          lv_obj_set_style_bg_color(id(amp_box), lv_color_hex(bg), 0);
+  - id: hist_add
+    then:
+      - lambda: |-
+          int n = id(hist_n);
+          if (n < 144) { id(hist_hz)[n] = id(x_ha_verdichterfrequenz_ist).state; id(hist_p)[n] = id(x_avarma_strom_leistung).state; id(hist_n) = n + 1; }
+          else {
+            for (int i = 0; i < 143; i++) { id(hist_hz)[i] = id(hist_hz)[i + 1]; id(hist_p)[i] = id(hist_p)[i + 1]; }
+            id(hist_hz)[143] = id(x_ha_verdichterfrequenz_ist).state; id(hist_p)[143] = id(x_avarma_strom_leistung).state;
+          }
+      - script.execute: hist_draw
+  - id: hist_draw
+    then:
+      - lambda: |-
+          int n = id(hist_n);
+          if (n < 2) return;
+          #if LVGL_VERSION_MAJOR >= 9
+          static lv_point_precise_t a[144], b[144];
+          #else
+          static lv_point_t a[144], b[144];
+          #endif
+          for (int i = 0; i < n; i++) {
+            int px = 169 + (int) ((144 - n + i) * 418 / 143.0f);
+            float hz = std::isnan(id(hist_hz)[i]) ? 0 : std::min(std::max(id(hist_hz)[i], 0.0f), 90.0f);
+            a[i].x = px; a[i].y = 458 - (int) (hz * 108 / 90.0f);
+            float p = std::isnan(id(hist_p)[i]) ? 0 : std::min(std::max(id(hist_p)[i] / 1000.0f, 0.0f), 3.0f);
+            b[i].x = px; b[i].y = 458 - (int) (p * 100 / 3.0f);
+          }
+          lv_line_set_points(id(ch_hz)->obj, a, n); lv_line_set_points(id(ch_hz_g)->obj, a, n);
+          lv_line_set_points(id(ch_p)->obj, b, n); lv_line_set_points(id(ch_p_g)->obj, b, n);
+          lv_obj_add_flag(id(ch_hz_info), LV_OBJ_FLAG_HIDDEN); lv_obj_add_flag(id(ch_p_info), LV_OBJ_FLAG_HIDDEN);
+  - id: ns_show
+    then:
+      - lambda: |-
+          char b[16];
+          lv_label_set_text(id(ns_l), id(night_dim) ? "Ein" : "Aus");
+          lv_obj_set_style_text_color(id(ns_l), lv_color_hex(id(night_dim) ? 0xB48BE5 : 0xF5EFFA), 0);
+          lv_obj_set_style_border_color(id(ns_b), lv_color_hex(id(night_dim) ? 0xB48BE5 : 0x3A3047), 0);
+          snprintf(b, sizeof(b), "%d Uhr", id(ns_start)); lv_label_set_text(id(ns_s), b);
+          snprintf(b, sizeof(b), "%d Uhr", id(ns_end)); lv_label_set_text(id(ns_e), b);
+          lv_obj_t *bt[] = {id(nl0), id(nl1), id(nl2)};
+          lv_obj_t *lb[] = {id(nl0_l), id(nl1_l), id(nl2_l)};
+          const int lv[] = {0, 10, 30};
+          for (int i = 0; i < 3; i++) {
+            bool sel = id(ns_level) == lv[i];
+            lv_obj_set_style_bg_color(bt[i], lv_color_hex(sel ? 0x392547 : 0x2A2236), 0);
+            lv_obj_set_style_border_color(bt[i], lv_color_hex(sel ? 0xB48BE5 : 0x3A3047), 0);
+            lv_obj_set_style_text_color(lb[i], lv_color_hex(sel ? 0xB48BE5 : 0xF5EFFA), 0);
+          }
+          lv_label_set_text(id(ad_l), id(ad_on) ? "Ein" : "Aus");
+          lv_obj_set_style_text_color(id(ad_l), lv_color_hex(id(ad_on) ? 0xB48BE5 : 0xF5EFFA), 0);
+          lv_obj_set_style_border_color(id(ad_b), lv_color_hex(id(ad_on) ? 0xB48BE5 : 0x3A3047), 0);
+  - id: go_home
+    then:
+      - lvgl.widget.hide: dlg
+      - globals.set: {id: pend_act, value: '0'}
+      - lvgl.page.show: {id: page_0, animation: FADE_IN, time: 300ms}
+      - script.execute: {id: nav_set, n: 0}
+  - id: ov_show
+    then:
+      - lvgl.widget.show: wake_ov
+      - lambda: 'lv_obj_move_foreground(id(wake_ov));'
+  - id: wake
+    then:
+      - lvgl.widget.hide: wake_ov
+      - lambda: |-
+          id(dimmed) = false;
+          auto c = id(display_backlight).turn_on();
+          c.set_brightness(id(br_user) / 100.0f);
+          c.perform();
+  - id: idle_check
+    then:
+      - lambda: |-
+          #if LVGL_VERSION_MAJOR >= 9
+          uint32_t idle = lv_display_get_inactive_time(NULL);
+          #else
+          uint32_t idle = lv_disp_get_inactive_time(NULL);
+          #endif
+          auto t = id(ha_time).now();
+          bool night = false;
+          if (id(night_dim) && t.is_valid()) {
+            int h = t.hour, a = id(ns_start), e = id(ns_end);
+            night = (a == e) ? false : (a < e ? (h >= a && h < e) : (h >= a || h < e));
+          }
+          // kein automatischer Ruecksprung waehrend Bearbeitung, Dialog oder Ruecklese-Warten
+          bool busy = !lv_obj_has_flag(id(dlg), LV_OBJ_FLAG_HIDDEN) || id(fb_kind) != 0 ||
+                      (id(cur_page) == 6 && (id(edit_vl) || id(edit_n)));
+          if (idle >= 120000 && id(cur_page) != 0 && !busy) id(go_home).execute();
+          int want = -1;
+          if (night && idle >= 60000) want = id(ns_level);
+          else if (!night && id(ad_on) && idle >= 300000) want = std::max(5, id(br_user) * 30 / 100);
+          if (want >= 0 && (!id(dimmed) || id(dim_lvl) != want)) {
+            id(dimmed) = true; id(dim_lvl) = want;
+            if (want == 0) { auto c = id(display_backlight).turn_off(); c.perform(); }
+            else { auto c = id(display_backlight).turn_on(); c.set_brightness(want / 100.0f); c.perform(); }
+            id(ov_show).execute();
+          } else if (want < 0 && id(dimmed)) {
+            id(wake).execute();
+          }
+  - id: noop_soll
+    then:
+      - lambda: |-
+          float v = id(x_soll).state;
+          char b[16];
+          if (std::isnan(v)) snprintf(b, sizeof(b), "--"); else snprintf(b, sizeof(b), "%d°", (int) lroundf(v));
+          lv_label_set_text(id(o_soll), b);
+  - id: op_show
+    then:
+      - lambda: |-
+          std::string b = id(t_betrieb).state;
+          bool known = b == "EIN" || b == "AUS";
+          std::string s = "An der Anlage: " + (known ? b : std::string("--"));
+          lv_label_set_text(id(op_state), s.c_str());
+          lv_obj_t *bt[] = {id(op_ein), id(op_aus)};
+          lv_obj_t *lb[] = {id(op_ein_l), id(op_aus_l)};
+          for (int i = 0; i < 2; i++) {
+            bool sel = known && ((i == 0) == (b == "EIN"));
+            lv_obj_set_style_bg_color(bt[i], lv_color_hex(sel ? 0x392547 : 0x2A2236), 0);
+            lv_obj_set_style_border_color(bt[i], lv_color_hex(sel ? 0xB68AEA : 0x3A3047), 0);
+            lv_obj_set_style_text_color(lb[i], lv_color_hex(sel ? 0xF5EFFA : 0xB9B0C7), 0);
+          }
+      - script.execute: fb_check
+  - id: vl_sync
+    then:
+      - lambda: 'if (!id(edit_vl) && !std::isnan(id(x_soll).state)) id(pend_vl) = (int) lroundf(id(x_soll).state);'
+      - script.execute: vl_show
+      - script.execute: fb_check
+  - id: vl_show
+    then:
+      - lambda: |-
+          char b[48];
+          snprintf(b, sizeof(b), "%d°", id(pend_vl));
+          lv_label_set_text(id(vl_pend), b);
+          bool chg = !std::isnan(id(x_soll).state) && id(pend_vl) != (int) lroundf(id(x_soll).state);
+          lv_obj_set_style_text_color(id(vl_pend), lv_color_hex(chg ? 0xB48BE5 : 0xF5EFFA), 0);
+          std::string c = id(fmt)(id(x_soll).state, 0, "25–45 °C · an der Anlage: ", " °C");
+          if (chg) c += " · Entwurf";
+          lv_label_set_text(id(vl_cur), c.c_str());
+  - id: n_sync
+    then:
+      - lambda: |-
+          if (!id(edit_n)) {
+            std::string st = id(t_nacht).state;
+            if (st == "EIN" || st == "AUS") id(pend_n) = st == "EIN" ? 1 : 0;
+            if (!std::isnan(id(x_ha_nachtmodus_start).state)) id(pend_s) = (int) lroundf(id(x_ha_nachtmodus_start).state);
+            if (!std::isnan(id(x_ha_nachtmodus_ende).state)) id(pend_e) = (int) lroundf(id(x_ha_nachtmodus_ende).state);
+          }
+      - script.execute: n_show
+      - script.execute: fb_check
+  - id: n_show
+    then:
+      - lambda: |-
+          char b[64];
+          snprintf(b, sizeof(b), "%d h", id(pend_s)); lv_label_set_text(id(n_s), b);
+          snprintf(b, sizeof(b), "%d h", id(pend_e)); lv_label_set_text(id(n_e), b);
+          lv_obj_t *on[] = {id(n_ein), id(n_aus)};
+          lv_obj_t *lb[] = {id(n_ein_l), id(n_aus_l)};
+          for (int i = 0; i < 2; i++) {
+            bool sel = (i == 0) == (id(pend_n) == 1);
+            lv_obj_set_style_bg_color(on[i], lv_color_hex(sel ? 0x392547 : 0x2A2236), 0);
+            lv_obj_set_style_border_color(on[i], lv_color_hex(sel ? 0xB68AEA : 0x3A3047), 0);
+            lv_obj_set_style_text_color(lb[i], lv_color_hex(sel ? 0xF5EFFA : 0xB9B0C7), 0);
+          }
+          std::string st = id(t_nacht).state.empty() ? std::string("--") : id(t_nacht).state;
+          std::string c = "An der Anlage: " + st + " · " + id(fmt)(id(x_ha_nachtmodus_start).state, 0, "", "") + "–" + id(fmt)(id(x_ha_nachtmodus_ende).state, 0, "", "") + " Uhr";
+          if (id(edit_n)) c += " · Entwurf";
+          lv_label_set_text(id(n_cur), c.c_str());
+  - id: dlg_open
+    parameters:
+      t: string
+    then:
+      - lambda: 'lv_label_set_text(id(dlg_txt), t.c_str());'
+      - lvgl.widget.show: dlg
+  - id: dlg_cancel
+    then:
+      - lvgl.widget.hide: dlg
+      - globals.set: {id: pend_act, value: '0'}
+  - id: fb_set
+    parameters:
+      k: int
+      t: string
+      c: int
+    then:
+      - lambda: |-
+          lv_obj_t *l = k <= 2 ? id(op_fb) : (k == 3 ? id(vl_fb) : id(n_fb));
+          lv_label_set_text(l, t.c_str());
+          lv_obj_set_style_text_color(l, lv_color_hex((uint32_t) c), 0);
+          if (k == 3) lv_label_set_text(id(vl_fb2), "");
+          if (k == 4) lv_label_set_text(id(n_fb2), "");
+  - id: do_action
+    mode: single
+    then:
+      - lvgl.widget.hide: dlg
+      - lambda: |-
+          // vor dem Senden erneut pruefen: laufende Rueckmeldung, frische Quelle, Alarm, Wertebereich, echte Aenderung
+          id(send_ok) = false;
+          int a = id(pend_act);
+          if (a < 1 || a > 4) return;
+          auto msg = [&](const char *t) { id(fb_set).execute(a, std::string(t), 0xF2B766); };
+          if (id(fb_kind) != 0) { msg("Vorherige Änderung wartet noch auf die Anlage"); return; }
+          if (!id(src_fresh)) { msg("Keine aktuellen Anlagendaten – nichts gesendet"); return; }
+          if (id(ph) == (int) lumen::Phase::FAULT && a != 2) { msg("Störung aktiv – nur AUS möglich, nichts gesendet"); return; }
+          std::string bt = id(t_betrieb).state;
+          if (a == 1 && bt == "EIN") { msg("Betrieb ist bereits EIN – nichts gesendet"); return; }
+          if (a == 2 && bt == "AUS") { msg("Betrieb ist bereits AUS – nichts gesendet"); return; }
+          if (a == 3) {
+            float cur = id(x_soll).state;
+            if (!lumen::valid_setpoint((float) id(pend_vl))) { msg("Wert außerhalb 25–45 °C"); return; }
+            if (std::isnan(cur)) { msg("Ist-Wert unbekannt – nichts gesendet"); return; }
+            if ((int) lroundf(cur) == id(pend_vl)) { msg("Keine Änderung"); return; }
+            id(fb_vl) = id(pend_vl);
+          }
+          if (a == 4) {
+            bool same = id(t_nacht).state == (id(pend_n) ? "EIN" : "AUS") &&
+                        !std::isnan(id(x_ha_nachtmodus_start).state) && (int) lroundf(id(x_ha_nachtmodus_start).state) == id(pend_s) &&
+                        !std::isnan(id(x_ha_nachtmodus_ende).state) && (int) lroundf(id(x_ha_nachtmodus_ende).state) == id(pend_e);
+            if (same) { msg("Keine Änderung"); return; }
+            id(fb_n) = id(pend_n); id(fb_s) = id(pend_s); id(fb_e) = id(pend_e);
+          }
+          id(send_ok) = true;
+          id(fb_kind) = a;
+          id(fb_t0) = millis();
+          id(fb_set).execute(a, std::string("Gesendet · warte auf Anlage …"), 0xB9B0C7);
+      - if:
+          condition: {lambda: 'return id(send_ok) && id(pend_act) == 1;'}
+          then:
+            - homeassistant.action: {action: select.select_option, data: {entity_id: select.hausinstallation_avarma_betrieb, option: EIN}}
+      - if:
+          condition: {lambda: 'return id(send_ok) && id(pend_act) == 2;'}
+          then:
+            - homeassistant.action: {action: select.select_option, data: {entity_id: select.hausinstallation_avarma_betrieb, option: AUS}}
+      - if:
+          condition: {lambda: 'return id(send_ok) && id(pend_act) == 3 && id(pend_vl) >= 25 && id(pend_vl) <= 45;'}
+          then:
+            - homeassistant.action:
+                action: number.set_value
+                data: {entity_id: number.hausinstallation_avarma_vorlauf_sollwert_heizen}
+                data_template: {value: '{{ v }}'}
+                variables: {v: !lambda 'return id(fb_vl);'}
+      - if:
+          condition: {lambda: 'return id(send_ok) && id(pend_act) == 4;'}
+          then:
+            - homeassistant.action:
+                action: number.set_value
+                data: {entity_id: number.hausinstallation_avarma_nachtmodus_start}
+                data_template: {value: '{{ v }}'}
+                variables: {v: !lambda 'return id(fb_s);'}
+            - homeassistant.action:
+                action: number.set_value
+                data: {entity_id: number.hausinstallation_avarma_nachtmodus_ende}
+                data_template: {value: '{{ v }}'}
+                variables: {v: !lambda 'return id(fb_e);'}
+            - homeassistant.action:
+                action: select.select_option
+                data: {entity_id: select.hausinstallation_avarma_nachtmodus}
+                data_template: {option: '{{ o }}'}
+                variables: {o: !lambda 'return std::string(id(fb_n) ? "EIN" : "AUS");'}
+      - globals.set: {id: pend_act, value: '0'}
+  - id: fb_check
+    then:
+      - lambda: |-
+          // Erfolg nur durch passenden, neuen HA-Ruecklesewert; nach 15 s "nicht bestaetigt", kein Wiederholen
+          int k = id(fb_kind);
+          if (k == 0) return;
+          bool timeout = millis() - id(fb_t0) > 15000;
+          char b[120];
+          if (k == 1 || k == 2) {
+            const char *w = k == 1 ? "EIN" : "AUS";
+            if (id(t_betrieb).state == w) { snprintf(b, sizeof(b), "Bestätigt: Betrieb %s", w); id(fb_set).execute(k, std::string(b), 0xB48BE5); id(fb_kind) = 0; }
+            else if (timeout) { id(fb_set).execute(k, std::string("Nicht bestätigt – Anlage hat nicht zurückgemeldet"), 0xF2B766); id(fb_kind) = 0; }
+          } else if (k == 3) {
+            float v = id(x_soll).state;
+            if (!std::isnan(v) && (int) lroundf(v) == id(fb_vl)) {
+              snprintf(b, sizeof(b), "Bestätigt: %d °C", id(fb_vl)); id(fb_set).execute(k, std::string(b), 0xB48BE5);
+              id(fb_kind) = 0; id(edit_vl) = false; id(vl_show).execute();
+            } else if (timeout) {
+              id(fb_set).execute(k, std::string("Nicht bestätigt"), 0xF2B766);
+              lv_label_set_text(id(vl_fb2), id(fmt)(v, 0, "Anlage meldet ", " °C").c_str());
+              id(fb_kind) = 0;
+            }
+          } else if (k == 4) {
+            bool s = !std::isnan(id(x_ha_nachtmodus_start).state) && (int) lroundf(id(x_ha_nachtmodus_start).state) == id(fb_s);
+            bool e = !std::isnan(id(x_ha_nachtmodus_ende).state) && (int) lroundf(id(x_ha_nachtmodus_ende).state) == id(fb_e);
+            bool m = id(t_nacht).state == (id(fb_n) ? "EIN" : "AUS");
+            if (s && e && m) {
+              id(fb_set).execute(k, std::string("Bestätigt: alle 3 Werte übernommen"), 0xB48BE5);
+              id(fb_kind) = 0; id(edit_n) = false; id(n_show).execute();
+            } else if (timeout) {
+              id(fb_set).execute(k, std::string((s || e || m) ? "Nur teilweise bestätigt" : "Nicht bestätigt"), 0xF2B766);
+              snprintf(b, sizeof(b), "Beginn %s · Ende %s · EIN/AUS %s", s ? "ok" : "offen", e ? "ok" : "offen", m ? "ok" : "offen");
+              lv_label_set_text(id(n_fb2), b);
+              id(fb_kind) = 0;
+            }
+          }
+
+  - id: saison_update
+    then:
+      - lambda: |-
+          std::string s = id(t_saison).state;
+          std::vector<std::string> f; size_t p = 0;
+          while (true) { size_t q = s.find('|', p); f.push_back(s.substr(p, q == std::string::npos ? std::string::npos : q - p)); if (q == std::string::npos) break; p = q + 1; }
+          if (f.size() < 9) return;
+          std::string c = "Heizsaison " + f[0].substr(2) + " · " + (f[1].empty() ? std::string("noch nicht begonnen") : (f[2].empty() ? "seit " + f[1] : f[1] + "–" + f[2]));
+          lv_label_set_text(id(sa_cap), c.c_str());
+          lv_label_set_text(id(sa_e), f[1].empty() ? "--" : (f[3] + " kWh").c_str());
+          auto sd = [](const std::string &d) { return d.size() == 10 ? d.substr(0, 6) : d; };
+          std::string pc = "Vorsaison " + f[5].substr(2) + " · " + (f[6].empty() ? std::string("keine Daten") : sd(f[6]) + "–" + sd(f[7]));
+          lv_label_set_text(id(sp_cap), pc.c_str());
+          lv_label_set_text(id(sp_e), f[6].empty() ? "--" : (f[8] + " kWh").c_str());
+  - id: prog_update
+    then:
+      - lambda: |-
+          std::string s = id(t_prog).state;
+          size_t bar = s.find('|');
+          std::string days = s.substr(0, bar);
+          lv_obj_t *k[] = {id(fc1_k), id(fc2_k), id(fc3_k), id(fc4_k), id(fc5_k)};
+          int n = 0; size_t p = 0;
+          while (n < 5 && p < days.size()) {
+            size_t semi = days.find(';', p); if (semi == std::string::npos) semi = days.size();
+            std::string it = days.substr(p, semi - p);
+            size_t c = it.find(':');
+            if (c != std::string::npos) { std::string v = "ca. " + it.substr(c + 1) + " kWh"; lv_label_set_text(k[n], v.c_str()); n++; }
+            p = semi + 1;
+          }
+          for (int i = n; i < 5; i++) lv_label_set_text(k[i], "");
+          if (bar == std::string::npos || n == 0) { lv_label_set_text(id(en_b4), "--"); return; }
+          size_t bar2 = s.find('|', bar + 1);
+          std::string sum = "ca. " + s.substr(bar + 1, bar2 == std::string::npos ? std::string::npos : bar2 - bar - 1) + " kWh";
+          lv_label_set_text(id(en_b4), sum.c_str());
+  - id: heat_update
+    then:
+      - lambda: |-
+          char b[40];
+          float ts = id(x_avarma_aufheizzyklus_start_timestamp).state;
+          auto t = id(ha_time).now();
+          if (id(b_verdichter).state && t.is_valid() && !std::isnan(ts) && ts > 0) {
+            int m = (int) ((t.timestamp - (time_t) ts) / 60);
+            if (m >= 0 && m < 2000) { snprintf(b, sizeof(b), "läuft seit %d min", m); lv_label_set_text(id(az_info), b); return; }
+          }
+          lv_label_set_text(id(az_info), id(fmt)(id(x_avarma_o_laufzeit_pro_start).state, 0, "Ø ", " min je Start").c_str());
+  - id: rooms_update
+    then:
+      - lambda: |-
+          static const char *nm[] = {"${raum1_name}", "${raum2_name}", "${raum3_name}"};
+          float v[] = {id(x_raum1).state, id(x_raum2).state, id(x_raum3).state};
+          int hi = -1, lo = -1;
+          for (int i = 0; i < 3; i++) {
+            if (std::isnan(v[i])) continue;
+            if (hi < 0 || v[i] > v[hi]) hi = i;
+            if (lo < 0 || v[i] < v[lo]) lo = i;
+          }
+          if (hi < 0) return;
+          lv_label_set_text(id(rm_hi_n), nm[hi]); lv_label_set_text(id(rm_hi_v), id(fmt)(v[hi], 1, "", "°").c_str());
+          lv_label_set_text(id(rm_lo_n), nm[lo]); lv_label_set_text(id(rm_lo_v), id(fmt)(v[lo], 1, "", "°").c_str());
+  - id: stats_update
+    then:
+      - lambda: |-
+          std::string s = id(t_stat).state;
+          float e[12], q[12]; int mo[12]; int n = 0;
+          size_t p = 0;
+          while (n < 12 && p < s.size()) {
+            size_t semi = s.find(';', p); if (semi == std::string::npos) semi = s.size();
+            std::string it = s.substr(p, semi - p);
+            size_t c1 = it.find(':'), c2 = (c1 == std::string::npos) ? std::string::npos : it.find(':', c1 + 1);
+            if (c2 != std::string::npos) {
+              mo[n] = atoi(it.substr(0, c1).c_str());
+              std::string a = it.substr(c1 + 1, c2 - c1 - 1), bq = it.substr(c2 + 1);
+              e[n] = a.empty() ? NAN : atof(a.c_str()); q[n] = bq.empty() ? NAN : atof(bq.c_str());
+              n++;
+            }
+            p = semi + 1;
+          }
+          lv_obj_t *be[] = {id(st_e0), id(st_e1), id(st_e2), id(st_e3), id(st_e4), id(st_e5), id(st_e6), id(st_e7), id(st_e8), id(st_e9), id(st_e10), id(st_e11)};
+          lv_obj_t *bqq[] = {id(st_q0), id(st_q1), id(st_q2), id(st_q3), id(st_q4), id(st_q5), id(st_q6), id(st_q7), id(st_q8), id(st_q9), id(st_q10), id(st_q11)};
+          lv_obj_t *lm[] = {id(st_m0), id(st_m1), id(st_m2), id(st_m3), id(st_m4), id(st_m5), id(st_m6), id(st_m7), id(st_m8), id(st_m9), id(st_m10), id(st_m11)};
+          lv_obj_t *le[] = {id(st_ve0), id(st_ve1), id(st_ve2), id(st_ve3), id(st_ve4), id(st_ve5), id(st_ve6), id(st_ve7), id(st_ve8), id(st_ve9), id(st_ve10), id(st_ve11)};
+          lv_obj_t *lq[] = {id(st_vq0), id(st_vq1), id(st_vq2), id(st_vq3), id(st_vq4), id(st_vq5), id(st_vq6), id(st_vq7), id(st_vq8), id(st_vq9), id(st_vq10), id(st_vq11)};
+          lv_obj_t *la[] = {id(st_a0), id(st_a1), id(st_a2), id(st_a3), id(st_a4), id(st_a5), id(st_a6), id(st_a7), id(st_a8), id(st_a9), id(st_a10), id(st_a11)};
+          static const char *mn[] = {"Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"};
+          float mx = 50;
+          for (int k = 0; k < n; k++) { if (!std::isnan(q[k]) && q[k] > mx) mx = q[k]; if (!std::isnan(e[k]) && e[k] > mx) mx = e[k]; }
+          int step = mx > 1000 ? 500 : (mx > 400 ? 200 : 50);
+          int top = ((int) (mx / step) + 1) * step;
+          char b[16];
+          for (int i = 0; i < 12; i++) {
+            int k = i - (12 - n);
+            bool ok = k >= 0;
+            float ee = (ok && !std::isnan(e[k])) ? e[k] : 0, qq = (ok && !std::isnan(q[k])) ? q[k] : 0;
+            lv_bar_set_range(be[i], 0, top); lv_bar_set_value(be[i], (int) ee, LV_ANIM_OFF);
+            lv_bar_set_range(bqq[i], 0, top); lv_bar_set_value(bqq[i], (int) qq, LV_ANIM_OFF);
+            lv_label_set_text(lm[i], (ok && mo[k] >= 1 && mo[k] <= 12) ? mn[mo[k] - 1] : "");
+            lv_obj_set_style_text_color(lm[i], lv_color_hex(i == 11 ? 0xB48BE5 : 0xB9B0C7), 0);
+            if (ok && !std::isnan(e[k])) snprintf(b, sizeof(b), "%.0f", e[k]); else b[0] = 0;
+            lv_label_set_text(le[i], b);
+            if (ok && !std::isnan(q[k])) snprintf(b, sizeof(b), "%.0f", q[k]); else b[0] = 0;
+            lv_label_set_text(lq[i], b);
+            if (ok && !std::isnan(q[k]) && !std::isnan(e[k]) && e[k] >= 1) lv_label_set_text(la[i], id(fmt)(q[k] / e[k], 1, "", "").c_str()); else lv_label_set_text(la[i], "");
+          }
+          snprintf(b, sizeof(b), "%d", top); lv_label_set_text(id(st_max), b);
+          snprintf(b, sizeof(b), "%d", top / 2); lv_label_set_text(id(st_mid), b);
+  - id: trend_update
+    then:
+      - lambda: |-
+          std::string s = id(t_trend).state;
+          float v[3][8]; int kw[8]; int n = 0;
+          size_t p = 0;
+          while (n < 8 && p < s.size()) {
+            size_t semi = s.find(';', p); if (semi == std::string::npos) semi = s.size();
+            std::string it = s.substr(p, semi - p);
+            size_t c[3]; size_t q = 0; bool good = true;
+            for (int z = 0; z < 3; z++) { c[z] = it.find(':', q); if (c[z] == std::string::npos) { good = false; break; } q = c[z] + 1; }
+            if (good) {
+              kw[n] = atoi(it.substr(0, c[0]).c_str());
+              std::string f[3] = {it.substr(c[0] + 1, c[1] - c[0] - 1), it.substr(c[2] + 1), it.substr(c[1] + 1, c[2] - c[1] - 1)};
+              for (int z = 0; z < 3; z++) v[z][n] = f[z].empty() ? NAN : atof(f[z].c_str());
+              n++;
+            }
+            p = semi + 1;
+          }
+          lv_obj_t *bars[3][8] = {{id(tr_sc0), id(tr_sc1), id(tr_sc2), id(tr_sc3), id(tr_sc4), id(tr_sc5), id(tr_sc6), id(tr_sc7)}, {id(tr_ev0), id(tr_ev1), id(tr_ev2), id(tr_ev3), id(tr_ev4), id(tr_ev5), id(tr_ev6), id(tr_ev7)}, {id(tr_sh0), id(tr_sh1), id(tr_sh2), id(tr_sh3), id(tr_sh4), id(tr_sh5), id(tr_sh6), id(tr_sh7)}};
+          lv_obj_t *wl[3][8] = {{id(tr_scw0), id(tr_scw1), id(tr_scw2), id(tr_scw3), id(tr_scw4), id(tr_scw5), id(tr_scw6), id(tr_scw7)}, {id(tr_evw0), id(tr_evw1), id(tr_evw2), id(tr_evw3), id(tr_evw4), id(tr_evw5), id(tr_evw6), id(tr_evw7)}, {id(tr_shw0), id(tr_shw1), id(tr_shw2), id(tr_shw3), id(tr_shw4), id(tr_shw5), id(tr_shw6), id(tr_shw7)}};
+          lv_obj_t *now_l[3] = {id(tr_sc_now), id(tr_ev_now), id(tr_sh_now)};
+          lv_obj_t *d_l[3] = {id(tr_sc_d), id(tr_ev_d), id(tr_sh_d)};
+          const float scale[3] = {10.0f, 100.0f / 480.0f, 1000.0f / 30.0f};
+          const char *unit[3] = {" K", " Schritte", " K"};
+          const int dec[3] = {1, 0, 1};
+          char b[48];
+          for (int z = 0; z < 3; z++) {
+            int first = -1, last = -1;
+            for (int i = 0; i < 8; i++) {
+              int k = i - (8 - n);
+              bool ok = k >= 0 && !std::isnan(v[z][k]);
+              float bv = ok ? v[z][k] * scale[z] : 0;
+              if (z == 2) bv = ok ? std::max(0.0f, v[z][k]) * 100.0f / 3.0f : 0;
+              lv_bar_set_value(bars[z][i], (int) std::min(100.0f, std::max(0.0f, bv)), LV_ANIM_OFF);
+              if (k >= 0) { snprintf(b, sizeof(b), "%d", kw[k]); lv_label_set_text(wl[z][i], b); } else lv_label_set_text(wl[z][i], "");
+              if (ok) { if (first < 0) first = k; last = k; }
+            }
+            if (last < 0) { lv_label_set_text(now_l[z], "--"); lv_label_set_text(d_l[z], "noch keine Daten"); continue; }
+            lv_label_set_text(now_l[z], id(fmt)(v[z][last], dec[z], "", unit[z]).c_str());
+            if (first == last) { lv_label_set_text(d_l[z], "erste Woche"); continue; }
+            float d = v[z][last] - v[z][first];
+            std::string ds = id(fmt)(d, dec[z], d >= 0 ? "+" : "", unit[z]);
+            snprintf(b, sizeof(b), "seit KW %d: %s", kw[first], ds.c_str());
+            lv_label_set_text(d_l[z], b);
+          }

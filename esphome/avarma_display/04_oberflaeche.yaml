@@ -1,0 +1,263 @@
+# avarma-display (Lumen) · 04_oberflaeche.yaml
+# Copyright (c) 2026 AWendt206 – https://github.com/AWendt206/ · MIT-Lizenz
+# Automatisch erzeugt – Anpassungen siehe docs/. Räume, Gerätename usw. in ../avarma-display.yaml (substitutions).
+
+lvgl:
+  displays: my_display
+  touchscreens: my_touchscreen
+  buffer_size: 25%
+  theme:
+    obj:
+      pad_all: 0
+      border_width: 0
+      scrollbar_mode: "OFF"
+  style_definitions:
+    - {id: s_card, radius: 12, bg_color: 0x211B2C, bg_opa: COVER, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 1, border_color: 0x3A3047}
+    - {id: s_cardhl, radius: 12, bg_color: 0x392547, bg_opa: COVER, bg_grad_color: 0x2C1F38, bg_grad_dir: VER, border_width: 1, border_color: 0xB48BE5}
+    - {id: s_chip, radius: 10, bg_color: 0x2A2236, bg_opa: COVER, border_width: 0}
+    - {id: t_c, text_font: f_cap, text_color: 0xB9B0C7}
+    - {id: t_cw, text_font: f_cap, text_color: 0xF5EFFA}
+    - {id: t_l, text_font: f_lbl, text_color: 0xF5EFFA}
+    - {id: t_lm, text_font: f_lbl, text_color: 0xB9B0C7}
+    - {id: t_v, text_font: f_val, text_color: 0xF5EFFA}
+    - {id: t_h, text_font: f_head, text_color: 0xF5EFFA}
+    - {id: t_b, text_font: f_big, text_color: 0xF5EFFA}
+    - {id: t_x, text_font: f_xl, text_color: 0xF5EFFA}
+    - {id: t_t, text_font: f_ttl, text_color: 0xF5EFFA}
+    - {id: t_N, text_font: f_num, text_color: 0xF5EFFA}
+    - {id: t_H, text_font: f_huge, text_color: 0xF5EFFA}
+  top_layer:
+    widgets:
+      - obj: {x: 0, y: 0, width: 1024, height: 64, radius: 0, bg_color: 0x0D0B13, bg_opa: COVER}
+      - obj: {x: 0, y: 63, width: 1024, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+      - label: {x: 24, y: 15, text: "\U000F078D", text_font: i_md, text_color: 0xB48BE5}
+      - label: {x: 66, y: 14, text: "AVARMA", styles: t_t}
+      - label: {x: 206, y: 13, text: "12 kW · Monoblock", styles: t_c}
+      - label: {x: 206, y: 32, text: "Wärmepumpe", styles: t_c}
+      - label: {id: hd_state, x: 420, y: 10, text: "--", styles: t_v, text_color: 0x655F6D, width: 480, long_mode: CLIP, text_align: RIGHT}
+      - label: {id: hd_age, x: 420, y: 37, text: "--", styles: t_c, width: 480, long_mode: CLIP, text_align: RIGHT}
+      - label: {id: uhr, x: 912, y: 14, text: "--:--", styles: t_t, width: 96, long_mode: CLIP, text_align: RIGHT}
+      - label: {id: p_sub, x: 30, y: 76, text: "Betriebsübersicht", styles: t_h, width: 460, long_mode: CLIP}
+      - obj: {x: 0, y: 534, width: 1024, height: 66, radius: 0, bg_color: 0x13101B, bg_opa: COVER}
+      - obj: {x: 0, y: 534, width: 1024, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+      - button: {id: nav0, x: 20, y: 541, width: 238, height: 54, radius: 12, bg_color: 0x392547, bg_opa: COVER, border_width: 1, border_color: 0xB68AEA, shadow_width: 0, pressed: {bg_color: 0x2A2236, bg_opa: COVER}, on_click: [{lvgl.page.show: {id: page_0, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 0}}], widgets: [{label: {id: nav0_l, align: CENTER, text: "Übersicht", text_font: f_head, text_color: 0xF5EFFA}}]}
+      - button: {id: nav1, x: 268, y: 541, width: 238, height: 54, radius: 12, bg_color: 0x392547, bg_opa: TRANSP, border_width: 0, border_color: 0xB68AEA, shadow_width: 0, pressed: {bg_color: 0x2A2236, bg_opa: COVER}, on_click: [{lvgl.page.show: {id: page_11, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 11}}], widgets: [{label: {id: nav1_l, align: CENTER, text: "Anlage", text_font: f_head, text_color: 0xB9B0C7}}]}
+      - button: {id: nav2, x: 516, y: 541, width: 238, height: 54, radius: 12, bg_color: 0x392547, bg_opa: TRANSP, border_width: 0, border_color: 0xB68AEA, shadow_width: 0, pressed: {bg_color: 0x2A2236, bg_opa: COVER}, on_click: [{lvgl.page.show: {id: page_6, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 6}}], widgets: [{label: {id: nav2_l, align: CENTER, text: "Bedienen", text_font: f_head, text_color: 0xB9B0C7}}]}
+      - button: {id: nav3, x: 764, y: 541, width: 238, height: 54, radius: 12, bg_color: 0x392547, bg_opa: TRANSP, border_width: 0, border_color: 0xB68AEA, shadow_width: 0, pressed: {bg_color: 0x2A2236, bg_opa: COVER}, on_click: [{lvgl.page.show: {id: page_8, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 8}}], widgets: [{label: {id: nav3_l, align: CENTER, text: "Menü", text_font: f_head, text_color: 0xB9B0C7}}]}
+      - obj:
+          id: dlg
+          x: 0
+          y: 0
+          width: 1024
+          height: 600
+          radius: 0
+          bg_color: 0x000000
+          bg_opa: 70%
+          hidden: true
+          scrollable: false
+          widgets:
+            - obj:
+                x: 232
+                y: 150
+                width: 560
+                height: 300
+                radius: 16
+                bg_color: 0x211B2C
+                bg_opa: COVER
+                border_width: 2
+                border_color: 0xB68AEA
+                scrollable: false
+                widgets:
+                  - label: {x: 24, y: 20, text: "Änderung an der Wärmepumpe", styles: t_h}
+                  - label: {id: dlg_txt, x: 24, y: 70, width: 512, long_mode: WRAP, text: "", styles: t_l}
+                  - label: {x: 24, y: 176, width: 512, text: "Erst die Rückmeldung der Anlage bestätigt die Änderung.", styles: t_c}
+                  - button: {x: 24, y: 218, width: 240, height: 60, radius: 12, bg_color: 0x2A2236, border_width: 1, border_color: 0x3A3047, shadow_width: 0, on_click: [{script.execute: dlg_cancel}], widgets: [{label: {align: CENTER, text: "Abbrechen", styles: t_v}}]}
+                  - button: {x: 296, y: 218, width: 240, height: 60, radius: 12, bg_color: 0x392547, border_width: 2, border_color: 0xB68AEA, shadow_width: 0, on_click: [{script.execute: do_action}], widgets: [{label: {align: CENTER, text: "Senden", styles: t_v}}]}
+      - obj: {id: wake_ov, x: 0, y: 0, width: 1024, height: 600, radius: 0, bg_opa: TRANSP, border_width: 0, hidden: true, on_press: [{script.execute: wake}]}
+  pages:
+    - id: page_0
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - image: {src: lumen_ring_t, x: 312, y: 70}
+        - image: {src: lumen_ring_b, x: 312, y: 270}
+        - image: {id: ov_frost, src: lumen_frost, x: 312, y: 70, hidden: true}
+        - arc: {id: ov_arc, x: 360, y: 118, width: 304, height: 304, min_value: 0, max_value: 100, value: 100, start_angle: 0, end_angle: 230, rotation: 0, adjustable: false, clickable: false, bg_opa: TRANSP, arc_width: 4, arc_opa: 0%, indicator: {arc_width: 4, arc_color: 0x655F6D, arc_opa: 0%, arc_rounded: true}, knob: {bg_opa: TRANSP, pad_all: 0}}
+        - label: {x: 382, y: 176, text: "HEIZ-SOLLWERT · P02", styles: t_c, width: 260, long_mode: CLIP, text_align: CENTER}
+        - label: {id: o_soll, x: 362, y: 196, text: "--", styles: t_H, width: 300, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 366, y: 300, text: "Antippen zum Einstellen", styles: t_lm, width: 292, long_mode: CLIP, text_align: CENTER}
+        - label: {id: ov_state, x: 366, y: 334, text: "--", styles: t_l, text_color: 0x655F6D, width: 292, long_mode: CLIP, text_align: CENTER}
+        - button: {x: 392, y: 150, width: 240, height: 240, radius: 120, bg_opa: TRANSP, border_width: 0, shadow_width: 0, pressed: {bg_opa: 8%, bg_color: 0xF5EFFA}, on_click: [{lvgl.page.show: {id: page_6, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 6}}]}
+        - label: {x: 36, y: 166, text: "Vorlauf", styles: t_l, text_color: 0xB9B0C7}
+        - obj: {x: 36, y: 194, width: 230, height: 66, bg_opa: TRANSP, clickable: false, scrollable: false, layout: {type: FLEX, flex_flow: ROW, flex_align_main: START, flex_align_cross: END, flex_align_track: START, pad_column: 6}, widgets: [{label: {id: o_vl, text: "--", styles: t_N}}, {label: {text: "°C", styles: t_lm, pad_bottom: 9}}]}
+        - obj: {x: 36, y: 274, width: 226, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 36, y: 304, text: "Rücklauf", styles: t_l, text_color: 0xB9B0C7}
+        - obj: {x: 36, y: 332, width: 230, height: 66, bg_opa: TRANSP, clickable: false, scrollable: false, layout: {type: FLEX, flex_flow: ROW, flex_align_main: START, flex_align_cross: END, flex_align_track: START, pad_column: 6}, widgets: [{label: {id: o_rl, text: "--", styles: t_N}}, {label: {text: "°C", styles: t_lm, pad_bottom: 9}}]}
+        - obj: {x: 36, y: 412, width: 226, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 785, y: 166, text: "Elektrische Leistung", styles: t_l, text_color: 0xB9B0C7}
+        - obj: {x: 785, y: 194, width: 230, height: 66, bg_opa: TRANSP, clickable: false, scrollable: false, layout: {type: FLEX, flex_flow: ROW, flex_align_main: START, flex_align_cross: END, flex_align_track: START, pad_column: 6}, widgets: [{label: {id: lp_p, text: "--", styles: t_N}}, {label: {text: "W", styles: t_lm, pad_bottom: 9}}]}
+        - obj: {x: 785, y: 274, width: 210, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 785, y: 304, text: "Verdichter", styles: t_l, text_color: 0xB9B0C7}
+        - obj: {x: 785, y: 332, width: 230, height: 66, bg_opa: TRANSP, clickable: false, scrollable: false, layout: {type: FLEX, flex_flow: ROW, flex_align_main: START, flex_align_cross: END, flex_align_track: START, pad_column: 6}, widgets: [{label: {id: o_hz, text: "--", styles: t_N}}, {label: {text: "Hz", styles: t_lm, pad_bottom: 9}}]}
+        - obj: {x: 785, y: 412, width: 210, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - obj: {x: 32, y: 474, width: 960, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 262, y: 494, text: "Starts heute", styles: t_lm}
+        - label: {id: ov_st, x: 366, y: 490, text: "--", styles: t_v}
+        - label: {x: 436, y: 494, text: "Abtauungen", styles: t_lm}
+        - label: {id: ov_ab, x: 540, y: 490, text: "--", styles: t_v}
+        - label: {x: 610, y: 494, text: "Laufzeit heute", styles: t_lm}
+        - label: {id: ov_lz, x: 734, y: 490, text: "--", styles: t_v}
+    - id: page_1
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 187, height: 58, styles: s_card}
+        - label: {x: 131, y: 122, text: "Volumenstrom", styles: t_c}
+        - label: {x: 131, y: 143, text: "\U000F078D", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {id: h_df, x: 163, y: 141, text: "--", styles: t_v}
+        - label: {x: 236, y: 146, text: "l/min", styles: t_c, width: 58, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 318, y: 116, width: 187, height: 58, styles: s_card}
+        - label: {x: 330, y: 122, text: "Spreizung VL − RL", styles: t_c}
+        - label: {x: 330, y: 143, text: "\U000F04E1", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {id: h_spr, x: 362, y: 141, text: "--", styles: t_v}
+        - label: {x: 435, y: 146, text: "K", styles: t_c, width: 58, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 517, y: 116, width: 388, height: 58, styles: s_cardhl}
+        - label: {x: 529, y: 122, text: "Aufheizzeit", styles: t_c}
+        - label: {x: 529, y: 143, text: "\U000F051F", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {id: az_last, x: 561, y: 141, text: "--", styles: t_v}
+        - label: {x: 645, y: 146, text: "letzter Zyklus", styles: t_c}
+        - label: {id: az_info, x: 737, y: 146, text: "--", styles: t_c, text_color: 0xB48BE5, width: 156, long_mode: CLIP, text_align: RIGHT}
+        - line: {points: ["265,317", "265,223", "825,223", "825,246"], line_width: 14, line_color: 0xF0A07F, line_opa: 22%, line_rounded: true}
+        - line: {points: ["265,317", "265,223", "825,223", "825,246"], line_width: 4, line_color: 0xF0A07F, line_opa: 100%, line_rounded: true}
+        - line: {points: ["791,404", "791,440", "725,440", "725,404", "267,404"], line_width: 14, line_color: 0x71BFE4, line_opa: 22%, line_rounded: true}
+        - line: {points: ["791,404", "791,440", "725,440", "725,404", "267,404"], line_width: 4, line_color: 0x71BFE4, line_opa: 100%, line_rounded: true}
+        - label: {x: 810, y: 226, text: "\U000F035D", text_font: i_md, text_color: 0xF0A07F}
+        - label: {x: 279, y: 390, text: "\U000F035E", text_font: i_md, text_color: 0x71BFE4}
+        - obj: {x: 495, y: 209, width: 112, height: 28, radius: 14, bg_color: 0x2E1A1F, bg_opa: COVER, border_width: 2, border_color: 0xF0A07F}
+        - label: {id: h_vl, x: 495, y: 213, text: "--", styles: t_v, text_color: 0xF0A07F, width: 112, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 415, y: 200, text: "Vorlauf", styles: t_c, text_color: 0xF0A07F, width: 74, long_mode: CLIP, text_align: RIGHT}
+        - obj: {x: 741, y: 426, width: 112, height: 28, radius: 14, bg_color: 0x172230, bg_opa: COVER, border_width: 2, border_color: 0x71BFE4}
+        - label: {id: h_rl, x: 741, y: 430, text: "--", styles: t_v, text_color: 0x71BFE4, width: 112, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 741, y: 458, text: "Rücklauf", styles: t_c, text_color: 0x71BFE4, width: 112, long_mode: CLIP, text_align: CENTER}
+        - image: {src: img_wp, x: 155, y: 317}
+        - label: {x: 147, y: 422, text: "Wärmepumpe", styles: t_cw, width: 128, long_mode: CLIP, text_align: CENTER}
+        - image: {src: img_p60, x: 321, y: 322}
+        - label: {x: 321, y: 347, text: "Puffer", styles: t_cw, width: 76, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 321, y: 364, text: "60 l", styles: t_h, width: 76, long_mode: CLIP, text_align: CENTER}
+        - image: {src: img_sp500, x: 448, y: 260}
+        - label: {x: 448, y: 282, text: "Speicher 2", styles: t_cw, width: 114, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 448, y: 298, text: "500 l", styles: t_h, width: 114, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 444, y: 343, width: 9, height: 9, radius: 4, bg_color: 0xB48BE5, bg_opa: COVER}
+        - obj: {x: 456, y: 328, width: 98, height: 40, radius: 6, bg_color: 0x1A1524, bg_opa: COVER, border_width: 1, border_color: 0xB48BE5, opa: 92%}
+        - label: {x: 456, y: 330, text: "NTC 3 oben", styles: t_c, width: 98, long_mode: CLIP, text_align: CENTER}
+        - label: {id: h_ntc3, x: 456, y: 345, text: "—", styles: t_v, text_color: 0xB9B0C7, width: 98, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 444, y: 397, width: 9, height: 9, radius: 4, bg_color: 0xB48BE5, bg_opa: COVER}
+        - obj: {x: 456, y: 382, width: 98, height: 40, radius: 6, bg_color: 0x1A1524, bg_opa: COVER, border_width: 1, border_color: 0xB48BE5, opa: 92%}
+        - label: {x: 456, y: 384, text: "NTC 4 unten", styles: t_c, width: 98, long_mode: CLIP, text_align: CENTER}
+        - label: {id: h_ntc4, x: 456, y: 399, text: "—", styles: t_v, text_color: 0xB9B0C7, width: 98, long_mode: CLIP, text_align: CENTER}
+        - image: {src: img_sp500, x: 605, y: 260}
+        - label: {x: 605, y: 282, text: "Speicher 1", styles: t_cw, width: 114, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 605, y: 298, text: "500 l", styles: t_h, width: 114, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 601, y: 343, width: 9, height: 9, radius: 4, bg_color: 0xB48BE5, bg_opa: COVER}
+        - obj: {x: 613, y: 328, width: 98, height: 40, radius: 6, bg_color: 0x1A1524, bg_opa: COVER, border_width: 1, border_color: 0xB48BE5, opa: 92%}
+        - label: {x: 613, y: 330, text: "NTC 1 oben", styles: t_c, width: 98, long_mode: CLIP, text_align: CENTER}
+        - label: {id: h_ntc1, x: 613, y: 345, text: "—", styles: t_v, text_color: 0xB9B0C7, width: 98, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 601, y: 397, width: 9, height: 9, radius: 4, bg_color: 0xB48BE5, bg_opa: COVER}
+        - obj: {x: 613, y: 382, width: 98, height: 40, radius: 6, bg_color: 0x1A1524, bg_opa: COVER, border_width: 1, border_color: 0xB48BE5, opa: 92%}
+        - label: {x: 613, y: 384, text: "NTC 2 unten", styles: t_c, width: 98, long_mode: CLIP, text_align: CENTER}
+        - label: {id: h_ntc2, x: 613, y: 399, text: "—", styles: t_v, text_color: 0xB9B0C7, width: 98, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 751, y: 254, width: 150, height: 150, styles: s_card}
+        - label: {x: 751, y: 262, text: "Räume", styles: t_v, width: 150, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 761, y: 290, width: 130, height: 1, radius: 0, bg_color: 0x3A3047, bg_opa: COVER}
+        - label: {x: 759, y: 298, text: "wärmster Raum", styles: t_c}
+        - label: {id: rm_hi_n, x: 759, y: 318, text: "--", styles: t_cw, width: 82, long_mode: CLIP}
+        - label: {id: rm_hi_v, x: 759, y: 314, text: "--", styles: t_v, width: 134, long_mode: CLIP, text_align: RIGHT}
+        - label: {x: 759, y: 350, text: "kältester Raum", styles: t_c}
+        - label: {id: rm_lo_n, x: 759, y: 370, text: "--", styles: t_cw, width: 82, long_mode: CLIP}
+        - label: {id: rm_lo_v, x: 759, y: 366, text: "--", styles: t_v, width: 134, long_mode: CLIP, text_align: RIGHT}
+    - id: page_2
+      bg_color: 0x100F18
+      bg_grad_color: 0x18131F
+      bg_grad_dir: VER
+      scrollable: false
+      widgets:
+        - obj: {x: 119, y: 116, width: 786, height: 300, radius: 12, bg_color: 0x1A1524, bg_opa: COVER, border_width: 1, border_color: 0x3A3047}
+        - obj: {x: 759, y: 120, width: 130, height: 26, radius: 13, bg_color: 0x1B2621, bg_opa: COVER, border_width: 2, border_color: 0xB48BE5, shadow_width: 22, shadow_color: 0xB48BE5, shadow_opa: 40%}
+        - obj: {x: 771, y: 129, width: 8, height: 8, radius: 4, bg_color: 0xB48BE5, bg_opa: COVER}
+        - label: {id: k_modus, x: 785, y: 124, text: "HEIZEN", styles: t_c, text_color: 0xB48BE5, width: 100, long_mode: CLIP}
+        - label: {x: 319, y: 122, text: "HOCHDRUCKSEITE", styles: t_c, text_color: 0xB48BE5, width: 200, long_mode: CLIP, text_align: CENTER}
+        - label: {x: 655, y: 396, text: "NIEDERDRUCKSEITE", styles: t_c, text_color: 0x8C6BC2, width: 240, long_mode: CLIP, text_align: RIGHT}
+        - line: {points: ["281,206", "539,206"], line_width: 15, line_color: 0xB48BE5, line_opa: 22%, line_rounded: true}
+        - line: {points: ["281,206", "539,206"], line_width: 5, line_color: 0xB48BE5, line_opa: 100%, line_rounded: true}
+        - line: {points: ["639,266", "639,296"], line_width: 15, line_color: 0xB48BE5, line_opa: 22%, line_rounded: true}
+        - line: {points: ["639,266", "639,296"], line_width: 5, line_color: 0xB48BE5, line_opa: 100%, line_rounded: true}
+        - line: {points: ["639,328", "639,362", "409,362"], line_width: 15, line_color: 0x8C6BC2, line_opa: 22%, line_rounded: true}
+        - line: {points: ["639,328", "639,362", "409,362"], line_width: 5, line_color: 0x8C6BC2, line_opa: 100%, line_rounded: true}
+        - line: {points: ["239,316", "239,248"], line_width: 15, line_color: 0xB48BE5, line_opa: 22%, line_rounded: true}
+        - line: {points: ["239,316", "239,248"], line_width: 5, line_color: 0xB48BE5, line_opa: 100%, line_rounded: true}
+        - line: {points: ["709,172", "759,172"], line_width: 4, line_color: 0xB48BE5, line_opa: 100%, line_rounded: true}
+        - line: {points: ["709,268", "759,268"], line_width: 4, line_color: 0x8C6BC2, line_opa: 100%, line_rounded: true}
+        - label: {x: 395, y: 192, text: "\U000F035F", text_font: i_md, text_color: 0xB48BE5}
+        - label: {x: 515, y: 348, text: "\U000F035E", text_font: i_md, text_color: 0x8C6BC2}
+        - label: {x: 224, y: 266, text: "\U000F0360", text_font: i_md, text_color: 0xB48BE5}
+        - label: {x: 624, y: 268, text: "\U000F035D", text_font: i_sm, text_color: 0xB48BE5}
+        - label: {x: 177, y: 130, text: "Verdichter", styles: t_l, width: 124, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 197, y: 164, width: 84, height: 84, radius: 42, bg_color: 0x211B2C, bg_opa: COVER, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 3, border_color: 0xB48BE5, shadow_width: 22, shadow_color: 0xB48BE5, shadow_opa: 40%}
+        - arc: {id: k_arc, x: 187, y: 154, width: 104, height: 104, min_value: 0, max_value: 90, value: 0, start_angle: 135, end_angle: 45, adjustable: false, clickable: false, arc_width: 7, arc_color: 0x2A2236, arc_rounded: true, bg_opa: TRANSP, indicator: {arc_width: 7, arc_color: 0xB48BE5, arc_rounded: true}, knob: {bg_opa: TRANSP, pad_all: 0}}
+        - label: {x: 197, y: 183, text: "\U000F01FA", text_font: i_lg, text_color: 0xB48BE5, width: 84, text_align: CENTER}
+        - label: {id: k_td, x: 295, y: 176, text: "--", styles: t_v}
+        - label: {id: k_hzA, x: 295, y: 216, text: "--", styles: t_l, text_color: 0xB9B0C7, width: 240, long_mode: CLIP}
+        - obj: {x: 539, y: 156, width: 170, height: 110, radius: 12, bg_color: 0x211B2C, bg_opa: COVER, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 2, border_color: 0xB48BE5, shadow_width: 22, shadow_color: 0xB48BE5, shadow_opa: 40%}
+        - label: {x: 539, y: 164, text: "Verflüssiger", styles: t_h, width: 170, long_mode: CLIP, text_align: CENTER}
+        - label: {id: k_tk, x: 539, y: 196, text: "--", styles: t_v, width: 170, long_mode: CLIP, text_align: CENTER}
+        - label: {id: k_pd, x: 539, y: 224, text: "--", styles: t_v, width: 170, long_mode: CLIP, text_align: CENTER}
+        - obj: {x: 759, y: 150, width: 130, height: 44, radius: 8, bg_color: 0x211B2C, bg_opa: COVER, border_width: 2, border_color: 0xB48BE5}
+        - label: {x: 769, y: 153, text: "Vorlauf (VL)", styles: t_c}
+        - label: {id: k_vl, x: 769, y: 169, text: "--", styles: t_v}
+        - obj: {x: 759, y: 198, width: 130, height: 44, radius: 8, bg_color: 0x211B2C, bg_opa: COVER, border_width: 2, border_color: 0x3A3047}
+        - label: {x: 769, y: 201, text: "Durchfluss", styles: t_c}
+        - label: {id: k_df, x: 769, y: 217, text: "--", styles: t_v}
+        - obj: {x: 759, y: 246, width: 130, height: 44, radius: 8, bg_color: 0x211B2C, bg_opa: COVER, border_width: 2, border_color: 0x8C6BC2}
+        - label: {x: 769, y: 249, text: "Rücklauf (RL)", styles: t_c}
+        - label: {id: k_rl, x: 769, y: 265, text: "--", styles: t_v}
+        - label: {id: k_ty, x: 651, y: 270, text: "--", styles: t_v, text_color: 0xB48BE5}
+        - label: {x: 624, y: 298, text: "\U000F1066", text_font: i_md, text_color: 0xB48BE5}
+        - label: {x: 661, y: 300, text: "EEV", styles: t_v}
+        - label: {id: k_eev, x: 707, y: 303, text: "--", styles: t_l, text_color: 0xB9B0C7}
+        - label: {x: 425, y: 338, text: "nach Expansion", styles: t_c}
+        - obj: {x: 219, y: 316, width: 190, height: 86, radius: 12, bg_color: 0x211B2C, bg_opa: COVER, bg_grad_color: 0x1A1524, bg_grad_dir: VER, border_width: 2, border_color: 0x8C6BC2, shadow_width: 22, shadow_color: 0x8C6BC2, shadow_opa: 40%}
+        - label: {x: 225, y: 334, text: "\U000F0210", text_font: i_lg, text_color: 0xB48BE5}
+        - label: {x: 275, y: 322, text: "Verdampfer", styles: t_h}
+        - label: {id: k_te, x: 275, y: 350, text: "--", styles: t_v}
+        - label: {id: k_ps, x: 275, y: 374, text: "--", styles: t_v}
+        - label: {id: k_ts, x: 251, y: 270, text: "--", styles: t_v}
+        - label: {id: k_luft, x: 425, y: 374, text: "--", styles: t_c, width: 330, long_mode: CLIP}
+        - button: {x: 131, y: 370, width: 82, height: 36, radius: 8, bg_color: 0x392547, border_width: 2, border_color: 0xB48BE5, shadow_width: 0, pressed: {bg_color: 0x3A3047}, on_click: [{lvgl.page.show: {id: page_10, animation: FADE_IN, time: 200ms}}, {script.execute: {id: nav_set, n: 10}}], widgets: [{label: {align: CENTER, text: "Trend ›", text_font: f_lbl, text_color: 0xB48BE5}}]}
+        - obj: {id: amp_box, x: 119, y: 426, width: 196, height: 66, radius: 12, bg_color: 0x1B2621, bg_opa: COVER, border_width: 2, border_color: 0x6FCF97}
+        - obj: {id: amp_dot, x: 131, y: 453, width: 12, height: 12, radius: 6, bg_color: 0x6FCF97, bg_opa: COVER}
+        - label: {x: 151, y: 434, text: "Kältekreis-Ampel", styles: t_c}
+        - label: {id: amp_txt, x: 151, y: 454, text: "--", styles: t_v, width: 158, long_mode: CLIP}
+        - obj: {x: 323, y: 426, width: 110, height: 66, styles: s_card}
+        - label: {x: 333, y: 434, text: "Überhitzung", styles: t_c}
+        - label: {id: a_uberhitzung, x: 333, y: 454, text: "--", styles: t_v}
+        - obj: {id: d1_uberhitzung, x: 411, y: 456, width: 12, height: 12, radius: 6, bg_color: 0xB9B0C7, bg_opa: COVER}
+        - obj: {x: 441, y: 426, width: 110, height: 66, styles: s_card}
+        - label: {x: 451, y: 434, text: "Unterkühlung", styles: t_c}
+        - label: {id: a_unterkuhlung, x: 451, y: 454, text: "--", styles: t_v}
+        - obj: {id: d1_unterkuhlung, x: 529, y: 456, width: 12, height: 12, radius: 6, bg_color: 0xB9B0C7, bg_opa: COVER}
+        - obj: {x: 559, y: 426, width: 110, height: 66, styles: s_card}
+        - label: {x: 569, y: 434, text: "Temp.-Hub", styles: t_c}
+        - label: {id: a_temperaturhub, x: 569, y: 454, text: "--", styles: t_v}
+        - obj: {id: d1_temperaturhub, x: 647, y: 456, width: 12, height: 12, radius: 6, bg_color: 0xB9B0C7, bg_opa: COVER}
+        - obj: {x: 677, y: 426, width: 110, height: 66, styles: s_card}
+        - label: {x: 687, y: 434, text: "Luft – Verd.", styles: t_c}
+        - label: {id: a_luft_verdampfung, x: 687, y: 454, text: "--", styles: t_v}
+        - obj: {id: d1_luft_verdampfung, x: 765, y: 456, width: 12, height: 12, radius: 6, bg_color: 0xB9B0C7, bg_opa: COVER}
+        - obj: {x: 795, y: 426, width: 110, height: 66, styles: s_card}
+        - label: {x: 805, y: 434, text: "Kond. – VL", styles: t_c}
+        - label: {id: a_kondensation_vorlauf, x: 805, y: 454, text: "--", styles: t_v}
+        - obj: {id: d1_kondensation_vorlauf, x: 883, y: 456, width: 12, height: 12, radius: 6, bg_color: 0xB9B0C7, bg_opa: COVER}
